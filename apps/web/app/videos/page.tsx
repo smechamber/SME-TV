@@ -237,7 +237,7 @@ export default async function VideosPage({
           )}
         </section>
 
-        <aside className="space-y-7">
+        <aside className="space-y-3">
           <AdSlot slot="VIDEOS_SEARCH_TOP" />
           <form action="/videos" method="GET" role="search">
             {archive && <input type="hidden" name="archive" value={archive} />}

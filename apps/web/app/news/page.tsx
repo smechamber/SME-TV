@@ -213,7 +213,7 @@ export default async function NewsPage({
           )}
         </section>
 
-        <aside className="space-y-7">
+        <aside className="space-y-3">
           <AdSlot slot="NEWS_SEARCH_TOP" />
           <form action="/news" method="GET" role="search">
             {category && <input type="hidden" name="category" value={category} />}

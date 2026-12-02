@@ -89,7 +89,7 @@ export default function AdSlot({
   return (
     <aside
       aria-label={`Advertisement: ${ad.name}`}
-      className={`my-5 min-w-0 ${isSidebar ? 'w-full max-w-[320px]' : 'w-full'} ${className}`}
+      className={`my-1 min-w-0 px-1 ${isSidebar ? 'w-full max-w-[320px]' : 'w-full'} ${className}`}
     >
       <div className="mb-1 text-center text-[9px] font-bold uppercase tracking-wider text-[#8d8795]">
         Advertisement
@@ -102,7 +102,7 @@ export default function AdSlot({
         aria-label={ad.name}
       >
         <img
-          className="mx-auto block h-auto max-h-[600px] w-full object-contain"
+          className="mx-auto block h-auto max-h-[600px] w-auto max-w-full object-contain"
           src={ad.imageUrl}
           alt={ad.name}
           loading="lazy"
