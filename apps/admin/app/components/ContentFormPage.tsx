@@ -26,6 +26,15 @@ export default function ContentFormPage({ onBack, ...props }: ContentFormPagePro
           Fill in the details below. Your content will be saved in the database.
         </p>
       </div>
+      {props.notice && (
+        <div
+          className="my-4 rounded border border-[#eadfea] bg-white px-4 py-3 text-[13px] text-[#504b5b]"
+          role="status"
+          aria-live="polite"
+        >
+          {props.notice}
+        </div>
+      )}
       <ContentEditor {...props} showTabs={false} />
     </div>
   );

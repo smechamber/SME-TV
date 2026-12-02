@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { db } from '@sme-tv/db';
 import { asyncRoute, authenticate, requireAdmin } from '../../middleware/auth.js';
@@ -5,6 +6,11 @@ import { sanitizeArticleHtml, slugify } from '../../lib/content.js';
 import { articleForm } from './schemas.js';
 
 const router = Router();
+
+function createArticleSlug(value: string) {
+  const base = slugify(value).slice(0, 150) || 'article';
+  return base + '-' + randomUUID();
+}
 
 router.get(
   '/news',
@@ -63,7 +69,7 @@ router.post(
   requireAdmin,
   asyncRoute(async (request, response) => {
     const input = articleForm.parse(request.body);
-    const slug = slugify(input.slug || input.title);
+    const slug = createArticleSlug(input.slug || input.title);
     const category = input.category
       ? await db.category.upsert({
           where: { slug: slugify(input.category) },
@@ -81,7 +87,8 @@ router.post(
         status: input.status,
         isFeatured: input.isFeatured,
         isBreaking: input.isBreaking,
-        publishedAt: input.status === 'PUBLISHED' ? new Date() : null,
+        publishedAt:
+          input.status === 'PUBLISHED' ? new Date(input.publishedAt ?? Date.now()) : null,
         authorId: request.user!.id,
         categoryId: category?.id,
         tags: input.tags,
@@ -97,6 +104,19 @@ router.patch(
   requireAdmin,
   asyncRoute(async (request, response) => {
     const input = articleForm.parse(request.body);
+    const id = String(request.params.id);
+    const existing = await db.article.findUnique({
+      where: { id },
+      select: { title: true, slug: true },
+    });
+    if (!existing)
+      return response.status(404).json({ success: false, message: 'Article not found' });
+    const requestedSlug = input.slug ? slugify(input.slug) : null;
+    const slug =
+      (requestedSlug && requestedSlug === existing.slug) ||
+      (!requestedSlug && input.title === existing.title)
+        ? existing.slug
+        : createArticleSlug(input.slug || input.title);
     const category = input.category
       ? await db.category.upsert({
           where: { slug: slugify(input.category) },
@@ -105,17 +125,18 @@ router.patch(
         })
       : undefined;
     const data = await db.article.update({
-      where: { id: String(request.params.id) },
+      where: { id },
       data: {
         title: input.title,
-        slug: slugify(input.slug || input.title),
+        slug,
         summary: input.summary,
         content: sanitizeArticleHtml(input.content),
         imageUrl: input.imageUrl || null,
         status: input.status,
         isFeatured: input.isFeatured,
         isBreaking: input.isBreaking,
-        publishedAt: input.status === 'PUBLISHED' ? new Date() : null,
+        publishedAt:
+          input.status === 'PUBLISHED' ? new Date(input.publishedAt ?? Date.now()) : null,
         categoryId: category?.id ?? null,
         tags: input.tags,
       },

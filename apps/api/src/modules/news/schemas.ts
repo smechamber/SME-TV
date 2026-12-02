@@ -6,6 +6,7 @@ export const articleForm = z.object({
   summary: z.string().trim().min(10).max(500),
   content: z.string().min(1).max(100000),
   imageUrl: z.string().url().optional().or(z.literal('')),
+  publishedAt: z.string().datetime().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
   isFeatured: z.boolean().default(false),
   isBreaking: z.boolean().default(false),

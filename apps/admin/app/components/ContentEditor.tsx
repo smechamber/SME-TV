@@ -16,7 +16,7 @@ export type ContentEditorProps = Pick<
   | 'onPublish'
   | 'onArticleContentChange'
   | 'onVideoDescriptionChange'
-> & {
+> & Pick<AdminWorkspaceProps, 'notice'> & {
   showTabs?: boolean;
   initialContent?: ManagedContent | null;
 };
@@ -131,6 +131,20 @@ export function ContentEditor({
             }
           />
         </Field>
+        {(active === 'news' || active === 'video') && (
+          <Field>
+            Publish date and time
+            <input
+              className={inputClass}
+              required
+              name="publishedAt"
+              type="datetime-local"
+              defaultValue={localDateTimeValue(
+                initialContent?.publishedAt ?? new Date().toISOString(),
+              )}
+            />
+          </Field>
+        )}
         {active === 'news' && (
           <>
             <Field>
@@ -248,7 +262,11 @@ export function ContentEditor({
                 accept="video/*"
                 label="Upload hosted video"
                 initialUrl={initialContent?.videoType === 'UPLOAD' ? videoUrl : ''}
-                onUploaded={(media) => onVideoChange(media.url)}
+                onUploaded={(media) => {
+                  onVideoChange(media.url);
+                  const source = document.querySelector<HTMLSelectElement>('select[name="videoType"]');
+                  if (source) source.value = 'UPLOAD';
+                }}
                 onClear={() => onVideoChange('')}
               />
             </div>

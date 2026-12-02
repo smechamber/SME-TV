@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { db } from '@sme-tv/db';
 import { asyncRoute, authenticate, requireAdmin } from '../../middleware/auth.js';
@@ -73,7 +73,7 @@ router.post(
     const data = await db.video.create({
       data: {
         title: input.title,
-        slug: `${slugify(input.title)}-${randomBytes(3).toString('hex')}`,
+        slug: (slugify(input.title).slice(0, 150) || 'video') + '-' + randomUUID(),
         description: input.description ? sanitizeArticleHtml(input.description) : input.description,
         videoType: input.videoType,
         videoUrl: input.videoType === 'UPLOAD' ? input.videoUrl : null,
@@ -81,7 +81,8 @@ router.post(
         thumbnail: input.thumbnail,
         status: input.status,
         isFeatured: input.isFeatured,
-        publishedAt: input.status === 'PUBLISHED' ? new Date() : null,
+        publishedAt:
+          input.status === 'PUBLISHED' ? new Date(input.publishedAt ?? Date.now()) : null,
         authorId: request.user!.id,
       },
     });
@@ -115,7 +116,8 @@ router.patch(
         thumbnail: input.thumbnail,
         status: input.status,
         isFeatured: input.isFeatured,
-        publishedAt: input.status === 'PUBLISHED' ? new Date() : null,
+        publishedAt:
+          input.status === 'PUBLISHED' ? new Date(input.publishedAt ?? Date.now()) : null,
       },
     });
     response.json({ success: true, data });

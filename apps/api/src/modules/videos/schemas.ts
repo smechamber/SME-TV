@@ -10,6 +10,7 @@ export const videoForm = z.object({
     .regex(/^[A-Za-z0-9_-]{11}$/)
     .optional(),
   thumbnail: z.string().url().optional().or(z.literal('')),
+  publishedAt: z.string().datetime().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
   isFeatured: z.boolean().default(false),
 });

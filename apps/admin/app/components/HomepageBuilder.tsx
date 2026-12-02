@@ -53,6 +53,22 @@ function emptyEventsSection(order: number): Section {
   };
 }
 
+function keepSingleTrendingSection(sections: Section[]) {
+  const trending = sections.filter((section) => section.kind === 'TRENDING');
+  const retained = [...trending].sort(
+    (left, right) =>
+      Number(right.enabled) - Number(left.enabled) ||
+      right.contentIds.length - left.contentIds.length ||
+      left.displayOrder - right.displayOrder,
+  )[0];
+
+  return {
+    sections: sections.filter(
+      (section) => section.kind !== 'TRENDING' || section.id === retained?.id,
+    ),
+    duplicates: trending.filter((section) => section.id !== retained?.id),
+  };
+}
 export default function HomepageBuilder({
   token,
   onNotice,
@@ -61,6 +77,7 @@ export default function HomepageBuilder({
   onNotice: (message: string) => void;
 }) {
   const [sections, setSections] = useState<Section[]>([]);
+  const visibleSections = keepSingleTrendingSection(sections).sections;
   const [options, setOptions] = useState<Record<'ARTICLE' | 'VIDEO' | 'EVENT', Option[]>>({
     ARTICLE: [],
     VIDEO: [],
@@ -69,15 +86,15 @@ export default function HomepageBuilder({
   const [editing, setEditing] = useState<Section | null>(null);
   const [editingHero, setEditingHero] = useState(false);
   const [busy, setBusy] = useState(false);
-  const heroSection = sections.find((section) => section.kind === 'HERO') ?? emptyHeroSection();
+  const heroSection = visibleSections.find((section) => section.kind === 'HERO') ?? emptyHeroSection();
   const trendingSection =
-    sections.find((section) => section.kind === 'TRENDING') ?? emptyTrendingSection();
-  const eventsSection = sections.find((section) => section.kind === 'EVENTS') ??
-    emptyEventsSection(Math.max(2, sections.length));
+    visibleSections.find((section) => section.kind === 'TRENDING') ?? emptyTrendingSection();
+  const eventsSection = visibleSections.find((section) => section.kind === 'EVENTS') ??
+    emptyEventsSection(Math.max(2, visibleSections.length));
   const orderedSections = [
-    ...sections.filter((section) => section.kind !== 'HERO'),
-    ...(sections.some((section) => section.kind === 'TRENDING') ? [] : [trendingSection]),
-    ...(sections.some((section) => section.kind === 'EVENTS') ? [] : [eventsSection]),
+    ...visibleSections.filter((section) => section.kind !== 'HERO'),
+    ...(visibleSections.some((section) => section.kind === 'TRENDING') ? [] : [trendingSection]),
+    ...(visibleSections.some((section) => section.kind === 'EVENTS') ? [] : [eventsSection]),
   ]
     .sort((a, b) => a.displayOrder - b.displayOrder);
   const regularSections = orderedSections;
@@ -99,7 +116,20 @@ export default function HomepageBuilder({
     if (!sectionResponse.ok || !contentResponse.ok)
       throw new Error('Unable to load homepage configuration');
     const loadedSections = ((await sectionResponse.json()) as { data: Section[] }).data;
-    setSections(loadedSections);
+    const { sections: uniqueSections, duplicates } = keepSingleTrendingSection(loadedSections);
+    setSections(uniqueSections);
+    if (duplicates.length) {
+      const results = await Promise.all(
+        duplicates.map((section) =>
+          fetch(API + '/api/admin/homepage/' + section.id, {
+            method: 'DELETE',
+            headers,
+          }),
+        ),
+      );
+      if (results.some((response) => !response.ok))
+        onNotice('The duplicate was hidden, but could not be removed from saved homepage settings.');
+    }
     setOptions(
       ((await contentResponse.json()) as { data: Record<'ARTICLE' | 'VIDEO' | 'EVENT', Option[]> })
         .data,

@@ -96,8 +96,16 @@ export default function AdminPage() {
           body: JSON.stringify({ ...request.body, status }),
         },
       );
-      const payload = (await response.json()) as { message?: string };
-      if (!response.ok) throw new Error(payload.message ?? 'Unable to save content');
+      const payload = (await response.json()) as {
+        message?: string;
+        errors?: Record<string, string[] | undefined>;
+      };
+      if (!response.ok) {
+        const details = Object.entries(payload.errors ?? {}).flatMap(([field, messages]) =>
+          (messages ?? []).map((message) => field + ': ' + message),
+        );
+        throw new Error([payload.message ?? 'Unable to save content', ...details].join(' | '));
+      }
       setNotice(
         status === 'PUBLISHED'
           ? 'Published successfully. It is now available through the shared API.'
@@ -196,7 +204,8 @@ function createContentRequest(
       body: {
         title: form.get('title'),
         summary: form.get('summary'),
-        content: media.articleContent,
+        publishedAt: new Date(String(form.get('publishedAt'))).toISOString(),
+        content: String(form.get('content') ?? media.articleContent),
         imageUrl: media.imageUrl || undefined,
         category: form.get('category'),
         tags: String(form.get('tags') ?? '')
@@ -214,6 +223,7 @@ function createContentRequest(
       path: '/api/admin/videos',
       body: {
         title: form.get('title'),
+        publishedAt: new Date(String(form.get('publishedAt'))).toISOString(),
         description: media.videoDescription,
         videoType: form.get('videoType'),
         videoUrl: media.videoUrl || undefined,

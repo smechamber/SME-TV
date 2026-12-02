@@ -4,6 +4,7 @@ export type ManagedContent = {
   eventType?: string | null;
   status: string;
   createdAt: string;
+  publishedAt?: string | null;
   description?: string | null;
   summary?: string;
   content?: string;
