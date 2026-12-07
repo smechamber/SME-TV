@@ -101,7 +101,7 @@ export default function PartnershipPage() {
           </h1>
 
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#77717e] sm:text-base">
-            Meet the organizations and platforms working to support and connect India's SME
+            Meet the organizations and platforms working to support and connect India&apos;s SME
             community.
           </p>
         </header>

@@ -19,7 +19,7 @@ export default function InitiatedByPage() {
 
           <p className="mx-auto mt-2 max-w-2xl text-center text-sm leading-6 text-[#77717e] sm:text-base">
             SME TV is an initiative supported by leading organizations dedicated to the growth and
-            development of India's SME sector.
+            development of India&apos;s SME sector.
           </p>
         </header>
 

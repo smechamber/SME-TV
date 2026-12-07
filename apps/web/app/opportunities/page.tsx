@@ -119,7 +119,7 @@ export default function OpportunitiesPage() {
                 difficulties, attracting the attention of policy makers and stakeholders for
                 immediate redressal and appropriate solutions. Through this platform, we aim to
                 empower entrepreneurs, encourage innovation and help create a level playing field in
-                today's competitive business environment.
+                today&apos;s competitive business environment.
               </p>
             </div>
           </div>
