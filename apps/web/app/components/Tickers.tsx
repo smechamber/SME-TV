@@ -23,7 +23,7 @@ export default function Tickers({ stories }: { stories: Story[] }) {
   useEffect(() => {
     const fetchMarketData = async () => {
       try {
-        const res = await fetch('http://localhost:4000/api/market-data');
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'}/api/market-data`);
 
         if (res.ok) {
           const data = await res.json();
