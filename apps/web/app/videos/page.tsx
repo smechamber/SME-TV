@@ -66,6 +66,7 @@ async function getEvents(): Promise<EventItem[]> {
 }
 
 
+
 async function getPromos(): Promise<Promo[]> {
   try {
     const response = await fetch(`${API}/api/videos-page`, { cache: 'no-store' });
