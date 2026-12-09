@@ -183,9 +183,6 @@ export default async function VideosPage({
                           SME TV
                         </div>
                       )}
-                      <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#e11d48] text-white">
-                        ▶
-                      </span>
                     </Link>
                     <div>
                       {video.publishedAt && (

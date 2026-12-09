@@ -53,9 +53,6 @@ export function VideoPlayer({ video, autoPlay = false }: { video: Video; autoPla
         </span>
       )}
       <span className="absolute inset-0 bg-slate-950/30 transition-colors group-hover:bg-slate-950/15" />
-      <span className="absolute left-1/2 top-1/2 z-10 flex h-14 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-[#ff0033] text-2xl text-white shadow-lg transition-transform group-hover:scale-105">
-        ▶
-      </span>
       <span className="sr-only">{video.title}</span>
     </Link>
   );
@@ -137,9 +134,6 @@ export function VideoBand({ items }: { items: Video[] }) {
               }
             >
               <div className="absolute inset-0 bg-slate-950/40" />
-              <span className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#e11d48] text-xs font-bold text-white">
-                ▶
-              </span>
               {video.duration && (
                 <span className="absolute bottom-2 right-2 rounded bg-slate-950/90 px-2 py-0.5 font-mono text-[10px] text-white">
                   {video.duration}

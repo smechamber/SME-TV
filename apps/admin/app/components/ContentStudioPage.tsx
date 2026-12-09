@@ -12,7 +12,7 @@ const sections = [
     description:
       'Manage interviews, explainers, highlights and other video stories for your audience.',
     color: 'pink',
-    mark: '▶',
+    mark: 'TV',
     type: 'video',
   },
   {

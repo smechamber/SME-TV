@@ -26,7 +26,6 @@ export default function FeaturedVideo({ video }: { video?: Video }) {
             void Linking.openURL(`https://www.youtube.com/watch?v=${video.youtubeId}`);
         }}
       >
-        <Text style={styles.playGlyph}>▶</Text>
         <Text style={styles.videoPlaceholderText}>
           {video.videoType === 'YOUTUBE' ? 'Open on YouTube' : 'Video unavailable'}
         </Text>

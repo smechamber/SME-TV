@@ -99,11 +99,6 @@ export function LatestCarousel({ items }: { items: HomepageItem[] }) {
                     preload="auto"
                   />
                 ) : null}
-                {isVideo(item) && (
-                  <span className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#ff0033] text-xs text-white shadow-md">
-                    &#9654;
-                  </span>
-                )}
               </span>
               <span className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent" />
               <span className="relative z-10 min-w-0 p-3">

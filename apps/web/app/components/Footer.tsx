@@ -70,7 +70,6 @@ export default function Footer() {
           href="/videos"
           className="flex flex-col items-center gap-0.5 text-slate-600 hover:text-[#e11d48]"
         >
-          <span className="text-base">▶</span>
           <span>Watch</span>
         </Link>
         <Link

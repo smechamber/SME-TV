@@ -7,10 +7,9 @@ import {
   mixedHref,
   mixedImage,
   mixedMeta,
-  videoThumbnail,
 } from './helpers';
 import { ArticleHero } from './articles';
-import { MixedVideoLead, VideoPlayer } from './videos';
+import { MixedVideoLead } from './videos';
 import { MixedEventLead } from './events';
 
 export function MixedCard({
@@ -78,26 +77,11 @@ export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
             <span className="font-mono text-2xl font-black text-slate-300 group-hover:text-[#e11d48]">
               0{index + 1}
             </span>
-            {/* {isVideo(item) && (
-              <div
-                className="relative mt-1 h-12 w-16 shrink-0 rounded bg-slate-200 bg-cover bg-center"
-                style={
-                  videoThumbnail(item)
-                    ? { backgroundImage: `url('${videoThumbnail(item)}')` }
-                    : undefined
-                }
-              >
-                <span className="absolute inset-0 flex items-center justify-center bg-slate-950/30 text-xs text-white">
-                  ▶
-                </span>
-              </div>
-            )} */}
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#e11d48]">
                   {mixedMeta(item)}
                 </span>
-                {isVideo(item) && <span className="text-[10px] text-slate-400">▶</span>}
               </div>
               <h3 className="line-clamp-2 text-sm font-bold leading-snug text-slate-800">
                 {item.title}

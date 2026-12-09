@@ -65,9 +65,6 @@ function VideoCard({ video }: { video: Video }) {
         aria-label={`Open ${video.title}`}
       >
         <span className="absolute inset-0 bg-slate-950/40 transition-colors group-hover:bg-slate-950/20" />
-        <span className="z-10 grid h-10 w-10 place-items-center rounded-full bg-[#e11d48] text-xs font-bold text-white shadow-lg">
-          ▶
-        </span>
       </Link>
       <Link href={href} className="block">
         <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-rose-400">
