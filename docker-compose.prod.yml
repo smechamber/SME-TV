@@ -1,0 +1,58 @@
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: smetv-api
+    restart: unless-stopped
+    env_file:
+      - apps/api/.env
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+    ports:
+      - "127.0.0.1:3032:4000"
+    networks:
+      - smetv
+      
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api.smetv18.com
+        NEXT_PUBLIC_SITE_URL: https://smetv18.com
+    container_name: smetv-web
+    restart: unless-stopped
+    env_file:
+      - apps/web/.env
+    environment:
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3030:3000"
+    networks:
+      - smetv
+
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api.smetv18.com
+    container_name: smetv-admin
+    restart: unless-stopped
+    env_file:
+      - apps/admin/.env
+    environment:
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3031:3000"
+    networks:
+      - smetv
+
+networks:
+  smetv:
+    driver: bridge
+
