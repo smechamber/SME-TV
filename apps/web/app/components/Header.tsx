@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   FaFacebookF,
+  FaYoutube,
   FaLinkedinIn,
   FaSearch,
   FaBars,
@@ -96,7 +97,7 @@ export default function Header() {
                 aria-label="YouTube"
                 className="w-8 h-8 rounded-full bg-slate-100 text-[#1e1b4b] hover:bg-[#e11d48] hover:text-white flex items-center justify-center text-xs transition-all shadow-sm"
               >
-                <span className="text-[9px] font-bold">YT</span>
+                <FaYoutube aria-hidden="true" className="text-base" />
               </a>
               <a
                 href="https://www.linkedin.com/company/sme-tv/"
