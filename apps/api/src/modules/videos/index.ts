@@ -14,7 +14,27 @@ router.get(
     const parsedOffset = Number(request.query.offset);
     const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 100) : 30;
     const offset = Number.isFinite(parsedOffset) && parsedOffset >= 0 ? parsedOffset : 0;
-    const where = { status: 'PUBLISHED' as const, publishedAt: { lte: new Date() } };
+    const query = String(request.query.q ?? '')
+      .trim()
+      .slice(0, 120);
+    const archive = String(request.query.archive ?? '');
+    const validArchive = /^\d{4}-(0[1-9]|1[0-2])$/.test(archive);
+    const start = validArchive ? new Date(`${archive}-01T00:00:00.000Z`) : null;
+    const end = start
+      ? new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1))
+      : null;
+    const where = {
+      status: 'PUBLISHED' as const,
+      publishedAt: { lte: new Date(), ...(start && end ? { gte: start, lt: end } : {}) },
+      ...(query
+        ? {
+            OR: [
+              { title: { contains: query, mode: 'insensitive' as const } },
+              { description: { contains: query, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
+    };
     const [data, total] = await Promise.all([
       db.video.findMany({ where, orderBy: { publishedAt: 'desc' }, take: limit, skip: offset }),
       db.video.count({ where }),
@@ -24,14 +44,32 @@ router.get(
 );
 
 router.get(
+  '/videos/archives',
+  asyncRoute(async (_request, response) => {
+    const dates = await db.video.findMany({
+      where: { status: 'PUBLISHED', publishedAt: { lte: new Date() } },
+      select: { publishedAt: true },
+    });
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const months = [
+      ...new Set(
+        dates.flatMap(({ publishedAt }) =>
+          publishedAt ? [publishedAt.toISOString().slice(0, 7)] : [],
+        ),
+      ),
+    ]
+      .filter((month) => month < currentMonth)
+      .sort((a, b) => b.localeCompare(a));
+    response.json({ success: true, data: months });
+  }),
+);
+
+router.get(
   '/videos/:slug',
   asyncRoute(async (request, response) => {
     const data = await db.video.findFirst({
       where: {
-        OR: [
-          { slug: String(request.params.slug) },
-          { id: String(request.params.slug) },
-        ],
+        OR: [{ slug: String(request.params.slug) }, { id: String(request.params.slug) }],
         status: 'PUBLISHED',
         publishedAt: { lte: new Date() },
       },
@@ -104,7 +142,9 @@ router.patch(
           )?.[1])
         : undefined;
     if (input.videoType === 'YOUTUBE' && !youtubeId)
-      return response.status(400).json({ success: false, message: 'Provide a valid YouTube URL or video ID' });
+      return response
+        .status(400)
+        .json({ success: false, message: 'Provide a valid YouTube URL or video ID' });
     const data = await db.video.update({
       where: { id: String(request.params.id) },
       data: {

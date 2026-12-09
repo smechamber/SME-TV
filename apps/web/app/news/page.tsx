@@ -1,17 +1,10 @@
 import Link from 'next/link';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import AdSlot from '../components/AdSlot';
+import ProgressiveImage from '../components/ProgressiveImage';
+import MoreNews, { ArticleRow, type NewsArticle, type InlineNewsAd } from './NewsFeed';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-type Article = {
-  id: string;
-  title: string;
-  slug: string;
-  summary: string;
-  imageUrl?: string | null;
-  category?: { name?: string } | null;
-  publishedAt?: string;
-};
 type EventItem = {
   id: string;
   title: string;
@@ -20,14 +13,7 @@ type EventItem = {
   location?: string | null;
   clickUrl: string;
 };
-type NewsPageAd = {
-  id: string;
-  name: string;
-  imageUrl: string;
-  clickUrl: string;
-  placement: 'ARTICLE_LIST' | 'BELOW_SEARCH' | 'BELOW_EVENTS';
-  articlePosition: number;
-};
+type NewsPageAd = InlineNewsAd;
 
 async function getNewsPageAds(): Promise<NewsPageAd[]> {
   try {
@@ -40,45 +26,45 @@ async function getNewsPageAds(): Promise<NewsPageAd[]> {
   }
 }
 
-async function getArticles(): Promise<Article[]> {
-  const articles: Article[] = [];
-  let offset = 0;
-
-  while (true) {
-    try {
-      const response = await fetch(`${API}/api/news?limit=50&offset=${offset}`, {
-        next: { revalidate: 60 },
-      });
-      if (!response.ok) break;
-      const payload = (await response.json()) as {
-        data?: Article[];
-        pagination?: { total?: number };
-      };
-      const batch = payload.data ?? [];
-      articles.push(...batch);
-      offset += batch.length;
-      if (!batch.length || offset >= (payload.pagination?.total ?? offset)) break;
-    } catch {
-      break;
-    }
+async function getArticles(
+  params: URLSearchParams,
+): Promise<{ data: NewsArticle[]; total: number }> {
+  try {
+    params.set('limit', '12');
+    params.set('summaryOnly', 'true');
+    const response = await fetch(`${API}/api/news?${params}`, { next: { revalidate: 60 } });
+    if (!response.ok) return { data: [], total: 0 };
+    const payload = (await response.json()) as {
+      data?: NewsArticle[];
+      pagination?: { total?: number };
+    };
+    const data = payload.data ?? [];
+    return { data, total: payload.pagination?.total ?? data.length };
+  } catch {
+    return { data: [], total: 0 };
   }
-
-  return articles;
 }
 
-async function getEvents(): Promise<EventItem[]> {
+async function getArchives(): Promise<string[]> {
   try {
-    const response = await fetch(`${API}/api/events`, { next: { revalidate: 60 } });
+    const response = await fetch(`${API}/api/news/archives`, { next: { revalidate: 300 } });
     if (!response.ok) return [];
-    const payload = (await response.json()) as { data?: EventItem[] };
+    const payload = (await response.json()) as { data?: string[] };
     return payload.data ?? [];
   } catch {
     return [];
   }
 }
 
-function monthKey(date: string) {
-  return new Date(date).toISOString().slice(0, 7);
+async function getEvents(): Promise<EventItem[]> {
+  try {
+    const response = await fetch(`${API}/api/events?limit=5`, { next: { revalidate: 60 } });
+    if (!response.ok) return [];
+    const payload = (await response.json()) as { data?: EventItem[] };
+    return payload.data ?? [];
+  } catch {
+    return [];
+  }
 }
 
 function monthLabel(key: string) {
@@ -99,7 +85,12 @@ function NewsPagePromo({ ad }: { ad: NewsPageAd }) {
       aria-label={ad.name}
       className="block aspect-video w-full overflow-hidden rounded bg-slate-100"
     >
-      <img src={ad.imageUrl} alt={ad.name} className="h-full w-full object-contain" />
+      <ProgressiveImage
+        src={ad.imageUrl}
+        alt={ad.name}
+        className="h-full w-full"
+        imageClassName="h-full w-full object-contain"
+      />
     </a>
   );
 }
@@ -109,34 +100,20 @@ export default async function NewsPage({
 }: {
   searchParams?: { category?: string; q?: string; archive?: string };
 }) {
-  const [articles, events, newsPageAds] = await Promise.all([
-    getArticles(),
-    getEvents(),
-    getNewsPageAds(),
-  ]);
   const category = searchParams?.category?.trim();
   const query = searchParams?.q?.trim() ?? '';
   const archive = searchParams?.archive?.trim() ?? '';
-  const filtered = articles.filter((item) => {
-    const matchesCategory =
-      !category || item.category?.name?.toLowerCase() === category.toLowerCase();
-    const searchableText =
-      `${item.title} ${item.summary} ${item.category?.name ?? ''}`.toLowerCase();
-    const matchesQuery = !query || searchableText.includes(query.toLowerCase());
-    const matchesArchive = !archive || (item.publishedAt && monthKey(item.publishedAt) === archive);
-    return matchesCategory && matchesQuery && matchesArchive;
-  });
-
-  const currentMonth = new Date().toISOString().slice(0, 7);
-  const archives = [
-    ...new Set(
-      articles
-        .map((item) => item.publishedAt)
-        .filter((date): date is string => Boolean(date))
-        .map(monthKey)
-        .filter((month) => month < currentMonth),
-    ),
-  ].sort((a, b) => b.localeCompare(a));
+  const params = new URLSearchParams();
+  if (category) params.set('category', category);
+  if (query) params.set('q', query);
+  if (archive) params.set('archive', archive);
+  const [articlePage, events, newsPageAds, archives] = await Promise.all([
+    getArticles(params),
+    getEvents(),
+    getNewsPageAds(),
+    getArchives(),
+  ]);
+  const articles = articlePage.data;
 
   return (
     <main className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 ">
@@ -154,52 +131,22 @@ export default async function NewsPage({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label="News articles" className="space-y-5">
-          {filtered.length ? (
-            filtered.map((item, index) => (
-              <div key={item.id} className="space-y-5">
-                <article className="grid gap-4 border-b border-slate-200 pb-5 sm:grid-cols-[minmax(0,1fr)_minmax(190px,42%)] sm:items-start">
-                  <div>
-                    {item.publishedAt && (
-                      <time className="text-[11px] font-medium uppercase tracking-wide text-[#777386]">
-                        Updated:{' '}
-                        {new Date(item.publishedAt).toLocaleString('en-IN', {
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </time>
-                    )}
-                    <h2 className="mt-1 text-xl font-bold leading-tight text-[#17152b] sm:text-2xl">
-                      <Link href={`/news/${item.slug}`} className="hover:text-[#d92867]">
-                        {item.title}
-                      </Link>
-                    </h2>
-                    <p className="mt-3 text-sm leading-6 text-[#393746]">{item.summary}</p>
-                    <span className="mt-2 block text-[11px] font-bold uppercase tracking-wide text-[#d92867]">
-                      {item.category?.name ?? 'SME News'}
-                    </span>
-                  </div>
-                  {item.imageUrl && (
-                    <Link href={`/news/${item.slug}`} className="block overflow-hidden sm:mt-1">
-                      <img
-                        src={item.imageUrl}
-                        alt=""
-                        className="aspect-[16/9] w-full object-cover"
-                      />
-                    </Link>
-                  )}
-                </article>
-                {newsPageAds
-                  .filter(
-                    (ad) => ad.placement === 'ARTICLE_LIST' && ad.articlePosition === index + 1,
-                  )
-                  .map((ad) => (
-                    <NewsPagePromo key={ad.id} ad={ad} />
-                  ))}
-              </div>
-            ))
+          {articles.length ? (
+            <>
+              {articles.map((item, index) => (
+                <ArticleRow key={item.id} item={item} index={index} ads={newsPageAds} />
+              ))}
+              <MoreNews
+                key={JSON.stringify([category, query, archive])}
+                initialOffset={articles.length}
+                total={articlePage.total}
+                initialIds={articles.map((item) => item.id)}
+                category={category}
+                query={query}
+                archive={archive}
+                ads={newsPageAds}
+              />
+            </>
           ) : (
             <p className="rounded border border-slate-200 p-5 text-sm text-[#6e6b7c]">
               {query

@@ -98,6 +98,8 @@ export default function InitiatedByPage() {
               <img
                 src="https://smeassociationsofindia.com/images/logo.png"
                 alt="Federation of Indian SME Associations"
+                loading="lazy"
+                decoding="async"
                 width="300"
                 height="120"
                 className="h-auto max-h-28 w-auto object-contain"

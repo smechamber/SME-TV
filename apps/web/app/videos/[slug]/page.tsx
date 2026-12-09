@@ -57,9 +57,15 @@ export default async function VideoPage({ params }: { params: { slug: string } }
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
+              loading="lazy"
             />
           ) : video.videoUrl ? (
-            <video controls poster={video.thumbnail ?? undefined} src={video.videoUrl} />
+            <video
+              controls
+              preload="metadata"
+              poster={video.thumbnail ?? undefined}
+              src={video.videoUrl}
+            />
           ) : (
             <div className="grid aspect-video w-full place-items-center bg-[#261d36] text-2xl font-extrabold text-white">
               SME TV

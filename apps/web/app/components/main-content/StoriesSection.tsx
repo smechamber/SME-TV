@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Story } from './types';
+import ProgressiveImage from '../ProgressiveImage';
 
 export default function StoriesSection({
   stories,
@@ -44,9 +45,17 @@ export default function StoriesSection({
           >
             <Link
               href={`/news/${story.slug}`}
-              className={`relative block overflow-hidden bg-cover bg-center ${index === 0 ? 'min-h-[250px] md:w-1/2' : 'h-48'}`}
-              style={{ backgroundImage: story.imageUrl ? `url('${story.imageUrl}')` : undefined }}
+              className={`relative block overflow-hidden bg-slate-100 ${index === 0 ? 'min-h-[250px] md:w-1/2' : 'h-48'}`}
             >
+              {story.imageUrl && (
+                <ProgressiveImage
+                  src={story.imageUrl}
+                  alt=""
+                  className="absolute inset-0 h-full w-full"
+                  imageClassName="h-full w-full object-cover"
+                  priority={index === 0}
+                />
+              )}
               <span className="absolute left-3 top-3 rounded bg-[#1e1b4b] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white">
                 {story.category?.name ?? 'SME NEWS'}
               </span>

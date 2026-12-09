@@ -11,16 +11,36 @@ router.get(
   '/events',
   asyncRoute(async (request: Request, response) => {
     const includePast = request.query.includePast === 'true';
-    const data = await db.event.findMany({
-      where: {
-        status: 'PUBLISHED',
-        clickUrl: { not: null },
-        ...(includePast ? {} : { startsAt: { gte: new Date() } }),
-      },
-      orderBy: { startsAt: includePast ? 'desc' : 'asc' },
-      ...(!includePast ? { take: 30 } : {}),
-    });
-    response.json({ success: true, data });
+    const filter =
+      request.query.filter === 'past'
+        ? 'past'
+        : request.query.filter === 'upcoming'
+          ? 'upcoming'
+          : null;
+    const parsedLimit = Number(request.query.limit);
+    const parsedOffset = Number(request.query.offset);
+    const paginated =
+      filter !== null || request.query.limit !== undefined || request.query.offset !== undefined;
+    const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 50) : 12;
+    const offset = Number.isFinite(parsedOffset) && parsedOffset >= 0 ? parsedOffset : 0;
+    const where = {
+      status: 'PUBLISHED' as const,
+      clickUrl: { not: null },
+      ...(filter === 'past'
+        ? { startsAt: { lt: new Date() } }
+        : filter === 'upcoming' || !includePast
+          ? { startsAt: { gte: new Date() } }
+          : {}),
+    };
+    const [data, total] = await Promise.all([
+      db.event.findMany({
+        where,
+        orderBy: { startsAt: filter === 'past' || (!filter && includePast) ? 'desc' : 'asc' },
+        ...(paginated ? { take: limit, skip: offset } : !includePast ? { take: 30 } : {}),
+      }),
+      db.event.count({ where }),
+    ]);
+    response.json({ success: true, data, pagination: { total, limit, offset } });
   }),
 );
 

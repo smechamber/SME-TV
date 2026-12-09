@@ -1,16 +1,10 @@
 import Link from 'next/link';
 import type { EventItem, HomepageItem, HomepageSection, Video } from '../../home-data';
-import {
-  isEvent,
-  isStory,
-  isVideo,
-  mixedHref,
-  mixedImage,
-  mixedMeta,
-} from './helpers';
+import { isEvent, isStory, isVideo, mixedHref, mixedImage, mixedMeta } from './helpers';
 import { ArticleHero } from './articles';
 import { MixedVideoLead } from './videos';
 import { MixedEventLead } from './events';
+import ProgressiveImage from '../ProgressiveImage';
 
 export function MixedCard({
   item,
@@ -27,10 +21,16 @@ export function MixedCard({
       className={`group overflow-hidden rounded-2xl border ${dark ? 'border-slate-700 bg-slate-800' : 'border-slate-200 bg-white'} shadow-sm transition-shadow hover:shadow-md`}
     >
       <Link href={mixedHref(item)} className="block">
-        <div
-          className={`${large ? 'h-64' : 'h-40'} bg-slate-100 bg-cover bg-center`}
-          style={mixedImage(item) ? { backgroundImage: `url('${mixedImage(item)}')` } : undefined}
-        />
+        <div className={`relative ${large ? 'h-64' : 'h-40'} bg-slate-100`}>
+          {mixedImage(item) && (
+            <ProgressiveImage
+              src={mixedImage(item)!}
+              alt=""
+              className="absolute inset-0 h-full w-full"
+              imageClassName="h-full w-full object-cover"
+            />
+          )}
+        </div>
         <div className="space-y-2 p-5">
           <span className="text-[10px] font-black uppercase tracking-widest text-[#e11d48]">
             {mixedMeta(item)}

@@ -1,19 +1,10 @@
 import Link from 'next/link';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import AdSlot from '../components/AdSlot';
+import ProgressiveImage from '../components/ProgressiveImage';
+import MoreVideos, { VideoRow, type FeedVideo, type VideoPromo } from './VideoFeed';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-type Video = {
-  id: string;
-  slug: string;
-  title: string;
-  description?: string | null;
-  videoType: 'UPLOAD' | 'YOUTUBE';
-  videoUrl?: string | null;
-  youtubeId?: string | null;
-  thumbnail?: string | null;
-  publishedAt?: string | null;
-};
 type EventItem = {
   id: string;
   title: string;
@@ -21,42 +12,38 @@ type EventItem = {
   location?: string | null;
   clickUrl: string;
 };
-type Promo = {
-  id: string;
-  name: string;
-  imageUrl: string;
-  clickUrl: string;
-  placement: 'ARTICLE_LIST' | 'BELOW_SEARCH' | 'BELOW_EVENTS';
-  articlePosition: number;
-};
+type Promo = VideoPromo;
 
-async function getVideos(): Promise<Video[]> {
-  const videos: Video[] = [];
-  let offset = 0;
-  while (true) {
-    try {
-      const response = await fetch(`${API}/api/videos?limit=50&offset=${offset}`, {
-        next: { revalidate: 60 },
-      });
-      if (!response.ok) break;
-      const payload = (await response.json()) as {
-        data?: Video[];
-        pagination?: { total?: number };
-      };
-      const batch = payload.data ?? [];
-      videos.push(...batch);
-      offset += batch.length;
-      if (!batch.length || offset >= (payload.pagination?.total ?? offset)) break;
-    } catch {
-      break;
-    }
+async function getVideos(params: URLSearchParams): Promise<{ data: FeedVideo[]; total: number }> {
+  try {
+    params.set('limit', '12');
+    const response = await fetch(`${API}/api/videos?${params}`, { next: { revalidate: 60 } });
+    if (!response.ok) return { data: [], total: 0 };
+    const payload = (await response.json()) as {
+      data?: FeedVideo[];
+      pagination?: { total?: number };
+    };
+    const data = payload.data ?? [];
+    return { data, total: payload.pagination?.total ?? data.length };
+  } catch {
+    return { data: [], total: 0 };
   }
-  return videos;
+}
+
+async function getArchives(): Promise<string[]> {
+  try {
+    const response = await fetch(`${API}/api/videos/archives`, { next: { revalidate: 300 } });
+    if (!response.ok) return [];
+    const payload = (await response.json()) as { data?: string[] };
+    return payload.data ?? [];
+  } catch {
+    return [];
+  }
 }
 
 async function getEvents(): Promise<EventItem[]> {
   try {
-    const response = await fetch(`${API}/api/events`, { next: { revalidate: 60 } });
+    const response = await fetch(`${API}/api/events?limit=5`, { next: { revalidate: 60 } });
     if (!response.ok) return [];
     const payload = (await response.json()) as { data?: EventItem[] };
     return payload.data ?? [];
@@ -64,8 +51,6 @@ async function getEvents(): Promise<EventItem[]> {
     return [];
   }
 }
-
-
 
 async function getPromos(): Promise<Promo[]> {
   try {
@@ -78,10 +63,6 @@ async function getPromos(): Promise<Promo[]> {
   }
 }
 
-function monthKey(date: string) {
-  return new Date(date).toISOString().slice(0, 7);
-}
-
 function monthLabel(key: string) {
   const [year, month] = key.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-IN', {
@@ -89,24 +70,6 @@ function monthLabel(key: string) {
     year: 'numeric',
     timeZone: 'UTC',
   });
-}
-
-function plainText(value: string) {
-  return value
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function thumbnailFor(video: Video) {
-  if (video.thumbnail) return video.thumbnail;
-  if (video.videoType === 'YOUTUBE' && /^[\w-]{11}$/.test(video.youtubeId ?? ''))
-    return `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
-  return undefined;
 }
 
 function PromoCard({ promo }: { promo: Promo }) {
@@ -118,7 +81,12 @@ function PromoCard({ promo }: { promo: Promo }) {
       aria-label={promo.name}
       className="block aspect-video w-full overflow-hidden rounded bg-slate-100"
     >
-      <img src={promo.imageUrl} alt={promo.name} className="h-full w-full object-contain" />
+      <ProgressiveImage
+        src={promo.imageUrl}
+        alt={promo.name}
+        className="h-full w-full"
+        imageClassName="h-full w-full object-contain"
+      />
     </a>
   );
 }
@@ -128,26 +96,18 @@ export default async function VideosPage({
 }: {
   searchParams?: { q?: string; archive?: string };
 }) {
-  const [videos, events, promos] = await Promise.all([getVideos(), getEvents(), getPromos()]);
   const query = searchParams?.q?.trim() ?? '';
   const archive = searchParams?.archive?.trim() ?? '';
-  const filtered = videos.filter((video) => {
-    const text = `${video.title} ${plainText(video.description ?? '')}`.toLowerCase();
-    const matchesQuery = !query || text.includes(query.toLowerCase());
-    const matchesArchive =
-      !archive || (video.publishedAt && monthKey(video.publishedAt) === archive);
-    return matchesQuery && matchesArchive;
-  });
-  const currentMonth = new Date().toISOString().slice(0, 7);
-  const archives = [
-    ...new Set(
-      videos
-        .map((video) => video.publishedAt)
-        .filter((date): date is string => Boolean(date))
-        .map(monthKey)
-        .filter((month) => month < currentMonth),
-    ),
-  ].sort((a, b) => b.localeCompare(a));
+  const params = new URLSearchParams();
+  if (query) params.set('q', query);
+  if (archive) params.set('archive', archive);
+  const [videoPage, events, promos, archives] = await Promise.all([
+    getVideos(params),
+    getEvents(),
+    getPromos(),
+    getArchives(),
+  ]);
+  const videos = videoPage.data;
 
   return (
     <main className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6">
@@ -165,66 +125,21 @@ export default async function VideosPage({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label="Videos" className="space-y-5">
-          {filtered.length ? (
-            filtered.map((video, index) => {
-              const href = `/videos/${encodeURIComponent(video.slug || video.id)}`;
-              const thumbnail = thumbnailFor(video);
-              const summary = plainText(video.description ?? '');
-              return (
-                <div key={video.id} className="space-y-5">
-                  <article className="grid gap-4 border-b border-slate-200 pb-5 sm:grid-cols-[minmax(190px,42%)_minmax(0,1fr)] sm:items-start">
-                    <Link
-                      href={href}
-                      aria-label={`Open ${video.title}`}
-                      className="relative block aspect-video overflow-hidden bg-[#261d36] sm:mt-1"
-                    >
-                      {thumbnail ? (
-                        <img src={thumbnail} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <div className="grid h-full w-full place-items-center bg-[#261d36] text-2xl font-extrabold text-white">
-                          SME TV
-                        </div>
-                      )}
-                    </Link>
-                    <div>
-                      {video.publishedAt && (
-                        <time className="text-[11px] font-medium uppercase tracking-wide text-[#777386]">
-                          Published:{' '}
-                          {new Date(video.publishedAt).toLocaleString('en-IN', {
-                            month: 'long',
-                            day: 'numeric',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </time>
-                      )}
-                      <h2 className="mt-1 text-xl font-bold leading-tight text-[#17152b] sm:text-2xl">
-                        <Link href={href} className="hover:text-[#d92867]">
-                          {video.title}
-                        </Link>
-                      </h2>
-                      {summary && (
-                        <p className="mt-3 line-clamp-4 text-sm leading-6 text-[#393746]">
-                          {summary}
-                        </p>
-                      )}
-                      <span className="mt-2 block text-[11px] font-bold uppercase tracking-wide text-[#d92867]">
-                        {video.videoType === 'YOUTUBE' ? 'YouTube video' : 'SME TV video'}
-                      </span>
-                    </div>
-                  </article>
-                  {promos
-                    .filter(
-                      (promo) =>
-                        promo.placement === 'ARTICLE_LIST' && promo.articlePosition === index + 1,
-                    )
-                    .map((promo) => (
-                      <PromoCard key={promo.id} promo={promo} />
-                    ))}
-                </div>
-              );
-            })
+          {videos.length ? (
+            <>
+              {videos.map((video, index) => (
+                <VideoRow key={video.id} video={video} index={index} promos={promos} />
+              ))}
+              <MoreVideos
+                key={JSON.stringify([query, archive])}
+                initialOffset={videos.length}
+                total={videoPage.total}
+                initialIds={videos.map((video) => video.id)}
+                query={query}
+                archive={archive}
+                promos={promos}
+              />
+            </>
           ) : (
             <p className="rounded border border-slate-200 p-5 text-sm text-[#6e6b7c]">
               {query
@@ -326,7 +241,7 @@ export default async function VideosPage({
                       className="block py-2.5 text-sm text-[#343140] hover:text-[#d92867]"
                     >
                       {monthLabel(month)}
-                    </Link>
+                    </Link> 
                   </li>
                 ))}
               </ul>

@@ -1,10 +1,20 @@
-import type { EventItem } from '../home-data';
+import ProgressiveImage from './ProgressiveImage';
+
+export type EventCardItem = {
+  id: string;
+  title: string;
+  eventType?: string | null;
+  imageUrl?: string | null;
+  clickUrl: string;
+  startsAt: string;
+  location?: string | null;
+};
 
 export default function EventCard({
   item,
   href = item.clickUrl,
 }: {
-  item: EventItem;
+  item: EventCardItem;
   href?: string;
 }) {
   const startsAt = new Date(item.startsAt);
@@ -18,11 +28,11 @@ export default function EventCard({
     >
       <div className="relative w-full overflow-hidden bg-slate-100">
         {item.imageUrl ? (
-          <img
+          <ProgressiveImage
             src={item.imageUrl}
             alt={item.title}
-            loading="lazy"
-            className="block h-auto w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+            className="aspect-video w-full"
+            imageClassName="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
           />
         ) : (
           <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-[#1e1b4b] to-[#d92867] px-6">

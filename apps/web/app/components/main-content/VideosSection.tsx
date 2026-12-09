@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { Video } from './types';
+import ProgressiveImage from '../ProgressiveImage';
 
 export default function VideosSection({
   videos,
@@ -60,10 +61,17 @@ function VideoCard({ video }: { video: Video }) {
     <article className="group space-y-3 overflow-hidden rounded-xl border border-slate-700/60 bg-slate-800/80 p-3 shadow-md transition-all hover:border-slate-500">
       <Link
         href={href}
-        className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-slate-950 bg-cover bg-center"
-        style={thumbnail ? { backgroundImage: `url('${thumbnail}')` } : undefined}
+        className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-slate-950"
         aria-label={`Open ${video.title}`}
       >
+        {thumbnail && (
+          <ProgressiveImage
+            src={thumbnail}
+            alt=""
+            className="absolute inset-0 h-full w-full"
+            imageClassName="h-full w-full object-cover"
+          />
+        )}
         <span className="absolute inset-0 bg-slate-950/40 transition-colors group-hover:bg-slate-950/20" />
       </Link>
       <Link href={href} className="block">

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { HomepageItem } from '../../home-data';
 import { isEvent, isStory, mixedHref, mixedImage, mixedMeta } from './helpers';
+import ProgressiveImage from '../ProgressiveImage';
 
 export function TrendingSection({ items }: { items: HomepageItem[] }) {
   if (!items.length) return null;
@@ -36,10 +37,15 @@ export function TrendingSection({ items }: { items: HomepageItem[] }) {
               href={mixedHref(item)}
               className="group grid min-h-[132px] grid-cols-[150px_1fr] overflow-hidden rounded border border-slate-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#d8d3f2] hover:shadow-md sm:grid-cols-[200px_1fr]"
             >
-              <div
-                className="min-h-full  bg-slate-200 bg-cover bg-center"
-                style={image ? { backgroundImage: `url('${image}')` } : undefined}
-              >
+              <div className="relative min-h-full bg-slate-200">
+                {image && (
+                  <ProgressiveImage
+                    src={image}
+                    alt=""
+                    className="absolute inset-0 h-full w-full"
+                    imageClassName="h-full w-full object-cover"
+                  />
+                )}
                 {!image && (
                   <span className="flex h-full min-h-[132px] items-center justify-center bg-gradient-to-br from-[#28206f] to-[#e11d48] px-2 text-center text-[9px] font-black uppercase tracking-wider text-white">
                     SME TV

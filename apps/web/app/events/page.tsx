@@ -1,30 +1,25 @@
 import Breadcrumbs from '../../components/Breadcrumbs';
+import type { EventCardItem } from '../components/EventCard';
+import MoreEvents, { EventRow } from './EventFeed';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
-type EventItem = {
-  id: string;
-  slug: string;
-  title: string;
-  eventType?: string | null;
-  imageUrl?: string | null;
-  clickUrl: string;
-  startsAt: string;
-  location?: string | null;
-};
-
-async function getEvents(): Promise<EventItem[]> {
+async function getEvents(
+  filter: 'past' | 'upcoming',
+): Promise<{ data: EventCardItem[]; total: number }> {
   try {
-    const response = await fetch(`${API}/api/events?includePast=true`, {
+    const response = await fetch(`${API}/api/events?filter=${filter}&limit=12`, {
       next: { revalidate: 60 },
     });
-
-    if (!response.ok) return [];
-
-    const payload = (await response.json()) as { data?: EventItem[] };
-    return payload.data ?? [];
+    if (!response.ok) return { data: [], total: 0 };
+    const payload = (await response.json()) as {
+      data?: EventCardItem[];
+      pagination?: { total?: number };
+    };
+    const data = payload.data ?? [];
+    return { data, total: payload.pagination?.total ?? data.length };
   } catch {
-    return [];
+    return { data: [], total: 0 };
   }
 }
 
@@ -33,24 +28,10 @@ export default async function EventsPage({
 }: {
   searchParams: Promise<{ filter?: string }>;
 }) {
-  const events = await getEvents();
   const params = await searchParams;
-
   const activeFilter = params.filter === 'past' ? 'past' : 'upcoming';
-  const now = new Date();
-
-  const filteredEvents = events
-    .filter((item) => {
-      const date = new Date(item.startsAt);
-
-      if (Number.isNaN(date.getTime())) return false;
-
-      return activeFilter === 'upcoming' ? date >= now : date < now;
-    })
-    .sort((first, second) => {
-      const difference = new Date(first.startsAt).getTime() - new Date(second.startsAt).getTime();
-      return activeFilter === 'upcoming' ? difference : -difference;
-    });
+  const eventPage = await getEvents(activeFilter);
+  const events = eventPage.data;
 
   return (
     <main className="min-h-screen bg-[#fafafd]">
@@ -123,118 +104,18 @@ export default async function EventsPage({
           </details>
         </div>
 
-        {filteredEvents.length > 0 ? (
+        {events.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredEvents.map((item) => {
-              const startsAt = new Date(item.startsAt);
-              const validDate = !Number.isNaN(startsAt.getTime());
-              const eventUrl =
-                validDate && startsAt < now
-                  ? 'https://smeevents.in/events/past-events'
-                  : item.clickUrl;
-
-              return (
-                <a
-                  key={item.id}
-                  href={eventUrl}
-                  aria-label={`Know more about ${item.title}`}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-rose-200 hover:shadow-[0_12px_35px_rgba(30,27,75,0.09)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e11d48]"
-                >
-                  {/* Image */}
-                  <div className="relative w-full overflow-hidden bg-slate-100">
-                    {item.imageUrl ? (
-                      <img
-                        src={item.imageUrl}
-                        alt={item.title}
-                        loading="lazy"
-                        className="block h-auto w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    ) : (
-                      <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-[#1e1b4b] to-[#d92867] px-6">
-                        <h3 className="text-center text-xl font-extrabold leading-snug text-white">
-                          {item.title}
-                        </h3>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex flex-1 flex-col px-4 py-3">
-                    {/* Business Type */}
-                    <div className="mb-2">
-                      <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-rose-100 bg-gradient-to-r from-rose-50 to-pink-50 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#c0265b]">
-                        <span className="break-words leading-relaxed">
-                          {item.eventType || 'SME TV EVENT'}
-                        </span>
-                      </span>
-                    </div>
-
-                    {/* Title */}
-                    <h2 className="line-clamp-2 min-h-[2.5rem] text-base font-semibold leading-7 text-[#1e1b4b] transition-colors group-hover:text-[#d92867]">
-                      {item.title}
-                    </h2>
-
-                    {/* Date & Location */}
-                    <div className="mt-auto pt-5">
-                      <div className="flex items-center gap-3 border-t border-slate-100 pt-4">
-                        {/* Date */}
-                        <div className="flex h-[58px] w-[58px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#fff1f4]">
-                          {validDate ? (
-                            <>
-                              <span className="text-[23px] font-extrabold leading-none text-[#1e1b4b]">
-                                {startsAt.toLocaleDateString('en-IN', {
-                                  day: '2-digit',
-                                })}
-                              </span>
-
-                              <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#d92867]">
-                                {startsAt.toLocaleDateString('en-IN', {
-                                  month: 'short',
-                                })}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-[10px] font-bold text-[#d92867]">TBA</span>
-                          )}
-                        </div>
-
-                        {/* Location */}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[#282338]">
-                            {item.location || 'Location to be announced'}
-                          </p>
-
-                          <p className="mt-1 text-xs text-slate-400">
-                            {validDate
-                              ? startsAt.toLocaleDateString('en-IN', {
-                                  year: 'numeric',
-                                })
-                              : 'Date to be announced'}
-                          </p>
-                        </div>
-
-                        {/* Arrow */}
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1e1b4b] text-white transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#d92867]">
-                          <svg
-                            width="17"
-                            height="17"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M5 12h14M12 5l7 7-7 7" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-              );
-            })}
+            {events.map((item, index) => (
+              <EventRow key={item.id} item={item} index={index} filter={activeFilter} />
+            ))}
+            <MoreEvents
+              key={activeFilter}
+              initialOffset={events.length}
+              total={eventPage.total}
+              initialIds={events.map((item) => item.id)}
+              filter={activeFilter}
+            />
           </div>
         ) : (
           /* Empty State */

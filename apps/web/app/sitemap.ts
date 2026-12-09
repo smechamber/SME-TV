@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   try {
     const [newsResponse, videoResponse] = await Promise.all([
-      fetch(`${API}/api/news?limit=50`, { next: { revalidate: 3600 } }),
+      fetch(`${API}/api/news?limit=50&summaryOnly=true`, { next: { revalidate: 3600 } }),
       fetch(`${API}/api/videos`, { next: { revalidate: 3600 } }),
     ]);
     const [news, videos] = (await Promise.all([

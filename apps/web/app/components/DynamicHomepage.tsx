@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import AdSlot from './AdSlot';
+import ViewportSection from './ViewportSection';
 import type { HomepageSection } from '../home-data';
 import HeroHeadlines from './homepage/HeroHeadlines';
 import {
@@ -86,85 +87,102 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
 
   return (
     <div>
-      <AdSlot slot="HOMEPAGE_TOP" />
       {visibleSections.map((section, index) => {
-        const stories = section.items.filter(isStory);
-        const videos = section.items.filter(isVideo);
-        const events = section.items.filter(isEvent);
-        if (section.items.length === 0)
-          return index === 0 ? (
-            <div key={section.id} className="pt-12">
-              {filters}
-            </div>
-          ) : null;
-        if (section.kind === 'HERO')
-          return (
-            <div key={section.id} className="space-y-8 pt-6">
-              <HeroHeadlines items={section.items} featuredVideoId={section.heroVideoId} />
-              {index === 0 && <AdSlot slot="HOMEPAGE_MIDDLE" />}
-              {index === 0 && filters}
-            </div>
-          );
-        if (section.kind === 'TRENDING')
-          return (
-            <section key={section.id} className={index === 1 ? 'pt-6' : 'pt-12'}>
-              <TrendingSection items={section.items} />
-            </section>
-          );
-        if (section.contentType === 'MIXED')
-          return (
-            <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
-              <div>
-                {/* <small className="block text-[10px] font-black uppercase tracking-widest text-[#e11d48]">
+        const content = (() => {
+          const stories = section.items.filter(isStory);
+          const videos = section.items.filter(isVideo);
+          const events = section.items.filter(isEvent);
+          if (section.items.length === 0)
+            return index === 0 ? (
+              <div key={section.id} className="pt-12">
+                {filters}
+              </div>
+            ) : null;
+          if (section.kind === 'HERO')
+            return (
+              <div key={section.id} className="space-y-8 pt-6">
+                <HeroHeadlines items={section.items} featuredVideoId={section.heroVideoId} />
+                {index === 0 && <AdSlot slot="HOMEPAGE_MIDDLE" />}
+                {index === 0 && filters}
+              </div>
+            );
+          if (section.kind === 'TRENDING')
+            return (
+              <section key={section.id} className={index === 1 ? 'pt-6' : 'pt-12'}>
+                <TrendingSection items={section.items} />
+              </section>
+            );
+          if (section.contentType === 'MIXED')
+            return (
+              <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
+                <div>
+                  {/* <small className="block text-[10px] font-black uppercase tracking-widest text-[#e11d48]">
                   {section.kind}
                 </small> */}
-                {/* <h2 className="text-2xl font-bold text-[#1e1b4b]">{section.name}</h2> */}
+                  {/* <h2 className="text-2xl font-bold text-[#1e1b4b]">{section.name}</h2> */}
+                </div>
+                <MixedContent items={section.items} design={section.design} />
+                {index === 0 && filters}
               </div>
-              <MixedContent items={section.items} design={section.design} />
-              {index === 0 && filters}
-            </div>
-          );
-        if (
-          section.contentType === 'VIDEO' &&
-          (section.layout === 'HERO' || section.design === 'SPLIT_FEATURED')
-        ) {
+            );
+          if (
+            section.contentType === 'VIDEO' &&
+            (section.layout === 'HERO' || section.design === 'SPLIT_FEATURED')
+          ) {
+            return (
+              <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
+                <VideoHero items={videos} />
+                {index === 0 && filters}
+              </div>
+            );
+          }
+          if (section.contentType === 'VIDEO')
+            return (
+              <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
+                <VideoBand items={videos} />
+                {index === 0 && filters}
+              </div>
+            );
+          if (section.contentType === 'EVENT')
+            return (
+              <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
+                <UpcomingEventCards
+                  items={section.kind === 'EVENTS' ? events.slice(0, 3) : events}
+                />
+                {index === 0 && filters}
+              </div>
+            );
+          if (section.layout === 'HERO' || section.design === 'SPLIT_FEATURED' || index === 0)
+            return (
+              <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
+                <section className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                  <div className="lg:col-span-2">
+                    <ArticleHero item={stories[0]} />
+                  </div>
+                  <Headlines items={stories.slice(1)} />
+                </section>
+                {index === 0 && filters}
+              </div>
+            );
           return (
-            <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
-              <VideoHero items={videos} />
-              {index === 0 && filters}
-            </div>
+            <section key={section.id} className={index === 1 ? 'pt-6' : 'pt-12'}>
+              <ArticleCards items={stories} />
+            </section>
+          );
+        })();
+        if (index === 0) {
+          return (
+            <Fragment key={section.id}>
+              {content}
+              <AdSlot slot="HOMEPAGE_TOP" />
+            </Fragment>
           );
         }
-        if (section.contentType === 'VIDEO')
-          return (
-            <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
-              <VideoBand items={videos} />
-              {index === 0 && filters}
-            </div>
-          );
-        if (section.contentType === 'EVENT')
-          return (
-            <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
-              <UpcomingEventCards items={section.kind === 'EVENTS' ? events.slice(0, 3) : events} />
-              {index === 0 && filters}
-            </div>
-          );
-        if (section.layout === 'HERO' || section.design === 'SPLIT_FEATURED' || index === 0)
-          return (
-            <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
-              <section className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                <div className="lg:col-span-2">
-                  <ArticleHero item={stories[0]} />
-                </div>
-                <Headlines items={stories.slice(1)} />
-              </section>
-              {index === 0 && filters}
-            </div>
-          );
+        if (!content) return null;
         return (
-          <section key={section.id} className={index === 1 ? 'pt-6' : 'pt-12'}>
-            <ArticleCards items={stories} />
-          </section>
+          <ViewportSection key={section.id} minHeight={section.layout === 'HERO' ? 500 : 320}>
+            {content}
+          </ViewportSection>
         );
       })}
       <AdSlot slot="HOMEPAGE_BOTTOM" />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 export type AdSlotName =
@@ -53,9 +53,31 @@ export default function AdSlot({
 }) {
   const [ads, setAds] = useState<ServedAd[]>([]);
   const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const isSidebar = slot === 'ARTICLE_SIDEBAR' || slot === 'VIDEO_SIDEBAR';
 
   useEffect(() => {
+    const element = sentinelRef.current;
+    if (!element || !('IntersectionObserver' in window)) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
     let mounted = true;
     setAds([]);
     setIndex(0);
@@ -76,7 +98,7 @@ export default function AdSlot({
     return () => {
       mounted = false;
     };
-  }, [slot, contentId, contentType, side]);
+  }, [slot, contentId, contentType, side, visible]);
 
   useEffect(() => {
     if (ads.length < 2) return;
@@ -85,7 +107,7 @@ export default function AdSlot({
   }, [ads]);
 
   const ad = ads[index];
-  if (!ad) return null;
+  if (!ad) return <div ref={sentinelRef} className="h-px" aria-hidden="true" />;
   return (
     <aside
       aria-label={`Advertisement: ${ad.name}`}

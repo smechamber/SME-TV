@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { Video } from '../../home-data';
 import { videoThumbnail, youtubeIdForVideo } from './helpers';
+import ProgressiveImage from '../ProgressiveImage';
 
 function videoHref(video: Video) {
   return `/videos/${encodeURIComponent(video.slug || video.id)}`;
@@ -46,7 +47,12 @@ export function VideoPlayer({ video, autoPlay = false }: { video: Video; autoPla
       aria-label={`Open video: ${video.title}`}
     >
       {thumbnail ? (
-        <img className="absolute inset-0 h-full w-full object-cover" src={thumbnail} alt="" />
+        <ProgressiveImage
+          src={thumbnail}
+          alt=""
+          className="absolute inset-0 h-full w-full"
+          imageClassName="h-full w-full object-cover"
+        />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center text-sm font-bold uppercase tracking-[0.2em] text-white/80">
           Video preview
@@ -125,14 +131,15 @@ export function VideoBand({ items }: { items: Video[] }) {
             className="overflow-hidden rounded-xl border border-slate-700/60 bg-slate-800/80 p-3 shadow-md transition-all hover:border-slate-500"
             key={video.id}
           >
-            <div
-              className="relative aspect-video overflow-hidden rounded-lg bg-slate-950 bg-cover bg-center"
-              style={
-                videoThumbnail(video)
-                  ? { backgroundImage: `url('${videoThumbnail(video)}')` }
-                  : undefined
-              }
-            >
+            <div className="relative aspect-video overflow-hidden rounded-lg bg-slate-950">
+              {videoThumbnail(video) && (
+                <ProgressiveImage
+                  src={videoThumbnail(video)!}
+                  alt=""
+                  className="absolute inset-0 h-full w-full"
+                  imageClassName="h-full w-full object-cover"
+                />
+              )}
               <div className="absolute inset-0 bg-slate-950/40" />
               {video.duration && (
                 <span className="absolute bottom-2 right-2 rounded bg-slate-950/90 px-2 py-0.5 font-mono text-[10px] text-white">

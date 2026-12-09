@@ -17,18 +17,68 @@ router.get(
   asyncRoute(async (request, response) => {
     const limit = Math.max(1, Math.min(50, Number(request.query.limit) || 12));
     const offset = Math.max(0, Number(request.query.offset) || 0);
-    const where = { status: 'PUBLISHED' as const, publishedAt: { lte: new Date() } };
+    const query = String(request.query.q ?? '')
+      .trim()
+      .slice(0, 120);
+    const category = String(request.query.category ?? '')
+      .trim()
+      .slice(0, 120);
+    const summaryOnly = request.query.summaryOnly === 'true';
+    const archive = String(request.query.archive ?? '');
+    const validArchive = /^\d{4}-(0[1-9]|1[0-2])$/.test(archive);
+    const start = validArchive ? new Date(`${archive}-01T00:00:00.000Z`) : null;
+    const end = start
+      ? new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1))
+      : null;
+    const where = {
+      status: 'PUBLISHED' as const,
+      publishedAt: { lte: new Date(), ...(start && end ? { gte: start, lt: end } : {}) },
+      ...(query
+        ? {
+            OR: [
+              { title: { contains: query, mode: 'insensitive' as const } },
+              { summary: { contains: query, mode: 'insensitive' as const } },
+              { category: { name: { contains: query, mode: 'insensitive' as const } } },
+            ],
+          }
+        : {}),
+      ...(category
+        ? { category: { name: { equals: category, mode: 'insensitive' as const } } }
+        : {}),
+    };
     const [data, total] = await Promise.all([
       db.article.findMany({
         where,
         skip: offset,
         take: limit,
         orderBy: { publishedAt: 'desc' },
+        ...(summaryOnly ? { omit: { content: true } } : {}),
         include: { category: { select: { name: true } } },
       }),
       db.article.count({ where }),
     ]);
     response.json({ success: true, data, pagination: { total, limit } });
+  }),
+);
+
+router.get(
+  '/news/archives',
+  asyncRoute(async (_request, response) => {
+    const dates = await db.article.findMany({
+      where: { status: 'PUBLISHED', publishedAt: { lte: new Date() } },
+      select: { publishedAt: true },
+    });
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const months = [
+      ...new Set(
+        dates.flatMap(({ publishedAt }) =>
+          publishedAt ? [publishedAt.toISOString().slice(0, 7)] : [],
+        ),
+      ),
+    ]
+      .filter((month) => month < currentMonth)
+      .sort((a, b) => b.localeCompare(a));
+    response.json({ success: true, data: months });
   }),
 );
 

@@ -1,15 +1,21 @@
 import Link from 'next/link';
 import type { Story } from '../../home-data';
+import ProgressiveImage from '../ProgressiveImage';
 
 export function ArticleHero({ item }: { item?: Story }) {
   if (!item) return null;
 
   return (
     <article className="relative min-h-[440px] overflow-hidden rounded-2xl bg-white shadow-md group md:min-h-[500px]">
-      <div
-        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-        style={{ backgroundImage: `url('${item.imageUrl ?? ''}')` }}
-      />
+      {item.imageUrl && (
+        <ProgressiveImage
+          src={item.imageUrl}
+          alt=""
+          className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105"
+          imageClassName="h-full w-full object-cover"
+          priority
+        />
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-[#0f172a]/70 to-transparent" />
       <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-end space-y-3 p-6 md:min-h-[500px] md:p-8">
         <div className="flex items-center gap-2">
@@ -101,9 +107,16 @@ export function ArticleCards({ items }: { items: Story[] }) {
         >
           <Link
             href={`/news/${story.slug}`}
-            className={`relative block overflow-hidden bg-cover bg-center ${index === 0 ? 'min-h-[250px] md:w-1/2' : 'h-48'}`}
-            style={{ backgroundImage: story.imageUrl ? `url('${story.imageUrl}')` : undefined }}
+            className={`relative block overflow-hidden bg-slate-100 ${index === 0 ? 'min-h-[250px] md:w-1/2' : 'h-48'}`}
           >
+            {story.imageUrl && (
+              <ProgressiveImage
+                src={story.imageUrl}
+                alt=""
+                className="absolute inset-0 h-full w-full"
+                imageClassName="h-full w-full object-cover"
+              />
+            )}
             <span className="absolute left-3 top-3 rounded bg-[#1e1b4b] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white">
               {story.category?.name ?? 'SME NEWS'}
             </span>
