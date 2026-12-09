@@ -19,4 +19,4 @@ ENV NODE_ENV=production
 ENV API_PORT=4000
 EXPOSE 4000
 
-CMD ["npx", "tsx", "apps/api/src/index.ts"]
+CMD ["npm", "run", "start", "--workspace=@sme-tv/api"]
