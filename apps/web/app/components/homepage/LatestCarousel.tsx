@@ -19,14 +19,12 @@ function CarouselMedia({
   youtubeId,
   directVideoUrl,
   title,
-  priority,
   carouselRoot,
 }: {
   image?: string;
   youtubeId?: string;
   directVideoUrl?: string;
   title: string;
-  priority: boolean;
   carouselRoot: RefObject<HTMLDivElement>;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -52,7 +50,7 @@ function CarouselMedia({
       setPlayPreview(false);
       return;
     }
-    const timer = window.setTimeout(() => setPlayPreview(true), 1500);
+    const timer = window.setTimeout(() => setPlayPreview(true), 5000);
     return () => window.clearTimeout(timer);
   }, [visible]);
   return (
@@ -64,7 +62,6 @@ function CarouselMedia({
             youtubeId ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg` : undefined
           }
           alt=""
-          priority={priority}
           className="absolute inset-0 h-full w-full"
           imageClassName="h-full w-full object-cover"
         />
@@ -132,7 +129,7 @@ export function LatestCarousel({ items }: { items: HomepageItem[] }) {
           }
         }}
       >
-        {items.map((item, index) => {
+        {items.map((item) => {
           const image = mixedImage(item);
           const youtubeId = isVideo(item) ? youtubeIdForVideo(item) : undefined;
           const directVideoUrl =
@@ -148,7 +145,6 @@ export function LatestCarousel({ items }: { items: HomepageItem[] }) {
                 youtubeId={youtubeId}
                 directVideoUrl={directVideoUrl}
                 title={item.title}
-                priority={index < 2}
                 carouselRoot={carouselRef}
               />
               <span className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent" />

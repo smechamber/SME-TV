@@ -100,7 +100,7 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
             ) : null;
           if (section.kind === 'HERO')
             return (
-              <div key={section.id} className="space-y-8 pt-6">
+              <div key={section.id} className="space-y-8 pt-2 md:pt-6">
                 <HeroHeadlines items={section.items} featuredVideoId={section.heroVideoId} />
                 {index === 0 && <AdSlot slot="HOMEPAGE_MIDDLE" />}
                 {index === 0 && filters}
