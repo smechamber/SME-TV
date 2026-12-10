@@ -54,7 +54,7 @@ function CarouselMedia({
     return () => window.clearTimeout(timer);
   }, [visible]);
   return (
-    <span ref={ref} className="absolute inset-0 bg-slate-950">
+    <span ref={ref} className="pointer-events-none absolute inset-0 bg-slate-950">
       {image && (
         <ProgressiveImage
           src={image}
@@ -68,7 +68,7 @@ function CarouselMedia({
       )}
       {playPreview && youtubeId ? (
         <iframe
-          className="absolute inset-0 h-full w-full border-0"
+          className="absolute inset-0 h-full w-full scale-[1.12] border-0 md:scale-100"
           src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${youtubeId}&playsinline=1&rel=0`}
           title={`${title} video preview`}
           allow="autoplay; encrypted-media; picture-in-picture"
@@ -101,8 +101,8 @@ export function LatestCarousel({ items }: { items: HomepageItem[] }) {
   };
 
   return (
-    <aside className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm md:min-h-[500px]">
-      <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+    <aside className="flex min-h-0 flex-col overflow-hidden rounded-none border-0 bg-transparent px-0 py-0 shadow-none md:min-h-[500px] md:rounded-2xl md:border md:border-slate-200 md:bg-white md:px-4 md:py-3 md:shadow-sm">
+      <div className="mb-4 flex items-center justify-between border-b-0 pb-0 md:border-b md:border-slate-200 md:pb-3">
         <h2 className="text-2xl font-medium tracking-tight text-[#1e1b4b]">Recent Post</h2>
 
         <div className="flex gap-1">
@@ -111,7 +111,7 @@ export function LatestCarousel({ items }: { items: HomepageItem[] }) {
               key={direction}
               type="button"
               onClick={() => scrollLatest(direction)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-4xl font-light text-slate-600 shadow-sm hover:border-rose-300 hover:text-[#d92867]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent text-4xl font-light text-slate-600 shadow-none hover:text-[#d92867] md:border md:border-slate-200 md:bg-white md:shadow-sm md:hover:border-rose-300"
               aria-label={direction < 0 ? 'Previous latest items' : 'Next latest items'}
             >
               <span className="relative -top-1">{direction < 0 ? '\u2039' : '\u203a'}</span>
@@ -121,13 +121,7 @@ export function LatestCarousel({ items }: { items: HomepageItem[] }) {
       </div>
       <div
         ref={carouselRef}
-        className="grid min-h-0 flex-1 auto-cols-[88%] grid-flow-col grid-rows-2 gap-3 overflow-x-auto snap-x snap-mandatory pr-1"
-        onWheel={(event) => {
-          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-            event.preventDefault();
-            carouselRef.current?.scrollBy({ left: event.deltaY, behavior: 'auto' });
-          }
-        }}
+        className="grid min-h-0 flex-1 auto-cols-[280px] grid-flow-col grid-rows-[repeat(2,158px)] gap-3 overflow-x-auto snap-x snap-mandatory pr-0 md:auto-cols-[88%] md:grid-rows-2 md:pr-1"
       >
         {items.map((item) => {
           const image = mixedImage(item);
@@ -138,7 +132,7 @@ export function LatestCarousel({ items }: { items: HomepageItem[] }) {
             <Link
               key={`${mixedMeta(item)}-${item.id}`}
               href={mixedHref(item)}
-              className="group relative flex min-h-[142px] snap-start items-end overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-rose-200 hover:shadow-md"
+              className="group relative flex min-h-0 snap-start items-end overflow-hidden rounded-xl border-0 bg-transparent shadow-sm transition hover:shadow-md md:min-h-[142px] md:border md:border-slate-200 md:bg-white md:hover:border-rose-200"
             >
               <CarouselMedia
                 image={image}
