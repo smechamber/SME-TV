@@ -46,13 +46,10 @@ function CarouselMedia({
   }, [carouselRoot]);
 
   useEffect(() => {
-    if (!visible) {
-      setPlayPreview(false);
-      return;
-    }
+    if (!visible || playPreview) return;
     const timer = window.setTimeout(() => setPlayPreview(true), 5000);
     return () => window.clearTimeout(timer);
-  }, [visible]);
+  }, [visible, playPreview]);
   return (
     <span ref={ref} className="pointer-events-none absolute inset-0 bg-slate-950">
       {image && (
@@ -73,7 +70,7 @@ function CarouselMedia({
           title={`${title} video preview`}
           allow="autoplay; encrypted-media; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
-          loading="lazy"
+          loading="eager"
         />
       ) : playPreview && directVideoUrl ? (
         <video

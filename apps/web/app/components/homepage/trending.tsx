@@ -1,23 +1,94 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import type { HomepageItem } from '../../home-data';
 import { isEvent, isStory, mixedHref, mixedImage, mixedMeta } from './helpers';
 import ProgressiveImage from '../ProgressiveImage';
 
-export function TrendingSection({ items }: { items: HomepageItem[] }) {
-  if (!items.length) return null;
+export function TrendingSection({
+  items,
+  mobileFilter,
+}: {
+  items: HomepageItem[];
+  mobileFilter?: {
+    topics: string[];
+    selectedTopic: string;
+    onSelect: (topic: string) => void;
+  };
+}) {
+  const filterRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!filterRef.current?.contains(event.target as Node))
+        filterRef.current?.removeAttribute('open');
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') filterRef.current?.removeAttribute('open');
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
+
+  if (!items.length && !mobileFilter) return null;
 
   return (
     <section className="space-y-5" aria-labelledby="trending-on-smetv">
-      <div className="flex items-center gap-4">
+      <div
+        className={`flex items-center justify-between gap-2 md:justify-start md:gap-4 ${items.length ? '' : 'md:hidden'}`}
+      >
         <h2
           id="trending-on-smetv"
-          className="shrink-0 rounded-xl bg-[#1e1b4b] px-6 py-2 text-base font-medium uppercase tracking-wide text-white"
+          className="shrink-0 rounded-xl bg-[#1e1b4b] px-3 py-2 text-xs font-medium uppercase tracking-wide text-white md:px-6 md:text-base"
         >
           Trending on SMETV
         </h2>
+        {mobileFilter && (
+          <details ref={filterRef} className="relative z-20 md:hidden">
+            <summary
+              aria-label="Filter topics"
+              className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 bg-white text-[#1e1b4b] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d92867] [&::-webkit-details-marker]:hidden"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h16M7 12h10m-7 5h4" />
+              </svg>
+            </summary>
+            <div className="absolute right-0 top-full mt-2 max-h-[70vh] w-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+              {mobileFilter.topics.map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  onClick={() => {
+                    mobileFilter.onSelect(topic);
+                    filterRef.current?.removeAttribute('open');
+                  }}
+                  aria-pressed={mobileFilter.selectedTopic === topic}
+                  className={`block w-full rounded-lg px-3 py-2 text-left text-sm font-medium ${mobileFilter.selectedTopic === topic ? 'bg-[#1e1b4b] text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
         {/* <div className="h-px flex-1 bg-[#28206f]" /> */}
       </div>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-3 md:grid-cols-2 ${items.length ? '' : 'hidden'}`}>
         {items.map((item) => {
           const image = mixedImage(item);
           const description = isStory(item) ? item.summary : item.description;

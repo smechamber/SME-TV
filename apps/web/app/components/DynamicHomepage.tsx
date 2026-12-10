@@ -58,7 +58,7 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
   );
 
   const filters = (
-    <section className="space-y-4" aria-label="Filter homepage content">
+    <section className="hidden space-y-4 md:block" aria-label="Filter homepage content">
       <div className="flex justify-between gap-4 overflow-x-auto pb-4 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {topics.map((item) => (
           <button
@@ -92,7 +92,7 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
           const stories = section.items.filter(isStory);
           const videos = section.items.filter(isVideo);
           const events = section.items.filter(isEvent);
-          if (section.items.length === 0)
+          if (section.items.length === 0 && section.kind !== 'TRENDING')
             return index === 0 ? (
               <div key={section.id} className="pt-12">
                 {filters}
@@ -100,7 +100,7 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
             ) : null;
           if (section.kind === 'HERO')
             return (
-              <div key={section.id} className="space-y-8 pt-2 md:pt-6">
+              <div key={section.id} className="space-y-4 pt-2 md:space-y-6 md:pt-6">
                 <HeroHeadlines items={section.items} featuredVideoId={section.heroVideoId} />
                 {index === 0 && <AdSlot slot="HOMEPAGE_MIDDLE" />}
                 {index === 0 && filters}
@@ -108,8 +108,20 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
             );
           if (section.kind === 'TRENDING')
             return (
-              <section key={section.id} className={index === 1 ? 'pt-6' : 'pt-12'}>
-                <TrendingSection items={section.items} />
+              <section
+                key={section.id}
+                className={
+                  !section.items.length
+                    ? 'pt-2 md:hidden'
+                    : index === 1
+                      ? 'pt-2 md:pt-6'
+                      : 'pt-8 md:pt-12'
+                }
+              >
+                <TrendingSection
+                  items={section.items}
+                  mobileFilter={{ topics, selectedTopic: topic, onSelect: setTopic }}
+                />
               </section>
             );
           if (section.contentType === 'MIXED')
@@ -180,7 +192,11 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
         }
         if (!content) return null;
         return (
-          <ViewportSection key={section.id} minHeight={section.layout === 'HERO' ? 500 : 320}>
+          <ViewportSection
+            key={section.id}
+            minHeight={section.layout === 'HERO' ? 500 : 320}
+            eager={section.kind === 'TRENDING' && section.items.length === 0}
+          >
             {content}
           </ViewportSection>
         );
