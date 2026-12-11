@@ -363,28 +363,11 @@ export function MixedEventLead({
       {/* Featured Event Content */}
 
       <div className="space-y-2.5 p-4 md:space-y-0 md:p-0">
-        <span
-          className="
-            inline-block text-[10px]
-            font-bold uppercase tracking-wide
-            text-[#d92867]
-            md:rounded md:bg-[#e11d48]
-            md:px-3 md:py-1
-            md:font-black md:tracking-widest
-            md:text-white
-          "
-        >
+        <span className="inline-block text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:rounded md:bg-[#e11d48] md:px-3 md:py-1 md:font-black md:tracking-widest md:text-white">
           {item.tag || 'Event'}
         </span>
 
-        <h1
-          className="
-            text-xl font-bold leading-tight
-            text-[#1e1b4b]
-            md:mt-5 md:text-4xl
-            md:font-black md:text-white
-          "
-        >
+        <h1 className="text-xl font-bold leading-tight text-[#1e1b4b] md:mt-5 md:text-4xl md:font-black md:text-white">
           <a href={item.clickUrl}>
             {item.title}
           </a>
