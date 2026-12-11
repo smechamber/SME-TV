@@ -57,34 +57,6 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
     [sections, topic, query],
   );
 
-  const filters = (
-    <section className="hidden space-y-4 md:block" aria-label="Filter homepage content">
-      <div className="flex justify-between gap-4 overflow-x-auto pb-4 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {topics.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setTopic(item)}
-            aria-pressed={topic === item}
-            className={`shrink-0 rounded-xl border px-6 py-2.5 text-base font-bold uppercase tracking-wider transition-all ${topic === item ? 'border-transparent bg-[#1e1b4b] text-white shadow-md' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'}`}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-      {/* <label htmlFor="homepage-search" className="sr-only">
-        Search articles, videos, and events
-      </label>
-      <input
-        id="homepage-search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search articles, videos, and events..."
-        className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#e11d48] focus:outline-none sm:max-w-md"
-      /> */}
-    </section>
-  );
-
   return (
     <div>
       {visibleSections.map((section, index) => {
@@ -92,18 +64,12 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
           const stories = section.items.filter(isStory);
           const videos = section.items.filter(isVideo);
           const events = section.items.filter(isEvent);
-          if (section.items.length === 0 && section.kind !== 'TRENDING')
-            return index === 0 ? (
-              <div key={section.id} className="pt-12">
-                {filters}
-              </div>
-            ) : null;
+          if (section.items.length === 0 && section.kind !== 'TRENDING') return null;
           if (section.kind === 'HERO')
             return (
               <div key={section.id} className="space-y-4 pt-2 md:space-y-6 md:pt-6">
                 <HeroHeadlines items={section.items} featuredVideoId={section.heroVideoId} />
                 {index === 0 && <AdSlot slot="HOMEPAGE_MIDDLE" />}
-                {index === 0 && filters}
               </div>
             );
           if (section.kind === 'TRENDING')
@@ -112,7 +78,7 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
                 key={section.id}
                 className={
                   !section.items.length
-                    ? 'pt-2 md:hidden'
+                    ? 'pt-2 md:pt-6'
                     : index === 1
                       ? 'pt-2 md:pt-6'
                       : 'pt-8 md:pt-12'
@@ -120,7 +86,7 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
               >
                 <TrendingSection
                   items={section.items}
-                  mobileFilter={{ topics, selectedTopic: topic, onSelect: setTopic }}
+                  filter={{ topics, selectedTopic: topic, onSelect: setTopic }}
                 />
               </section>
             );
@@ -131,7 +97,6 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
                 className={`space-y-10 ${index === 1 ? 'pt-4 md:pt-16' : 'pt-4 md:pt-[88px]'}`}
               >
                 <MixedContent items={section.items} design={section.design} />
-                {index === 0 && filters}
               </div>
             );
           if (
@@ -141,7 +106,6 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
             return (
               <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
                 <VideoHero items={videos} />
-                {index === 0 && filters}
               </div>
             );
           }
@@ -149,7 +113,6 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
             return (
               <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
                 <VideoBand items={videos} />
-                {index === 0 && filters}
               </div>
             );
           if (section.contentType === 'EVENT')
@@ -158,7 +121,6 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
                 <UpcomingEventCards
                   items={section.kind === 'EVENTS' ? events.slice(0, 3) : events}
                 />
-                {index === 0 && filters}
               </div>
             );
           if (section.layout === 'HERO' || section.design === 'SPLIT_FEATURED' || index === 0)
@@ -173,7 +135,6 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
                   </div>
                   <Headlines items={stories.slice(1)} />
                 </section>
-                {index === 0 && filters}
               </div>
             );
           return (

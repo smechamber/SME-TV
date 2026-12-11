@@ -32,9 +32,9 @@ export function MixedCard({
         group overflow-hidden
         border-b border-slate-200
         py-3 last:border-b-0
-        md:rounded-2xl md:border md:py-0
-        md:shadow-sm md:transition-shadow
-        md:hover:shadow-md
+        md:h-full md:rounded-xl md:border md:py-0 md:last:border-b
+        md:shadow-sm md:transition-[border-color,box-shadow]
+        md:hover:shadow-md md:hover:border-[#d8d3f2]
         ${
           dark
             ? 'bg-transparent md:border-slate-700 md:bg-slate-800'
@@ -46,7 +46,7 @@ export function MixedCard({
         href={mixedHref(item)}
         className={`
           grid items-start gap-3
-          md:block
+          md:flex md:h-full md:flex-col md:gap-0
           ${large ? 'grid-cols-1' : 'grid-cols-[minmax(100px,32%)_minmax(0,1fr)]'}
         `}
       >
@@ -55,8 +55,8 @@ export function MixedCard({
           className={`
             relative w-full overflow-hidden
             rounded-lg bg-slate-100
-            md:aspect-auto md:rounded-none
-            ${large ? 'aspect-video md:h-64' : 'aspect-[4/3] md:h-40'}
+            md:shrink-0 md:rounded-none
+            ${large ? 'aspect-video md:aspect-[16/7]' : 'aspect-[4/3] md:aspect-video'}
           `}
         >
           {image ? (
@@ -100,8 +100,8 @@ export function MixedCard({
         </div>
 
         {/* Card Content */}
-        <div className="min-w-0 space-y-1 md:space-y-2 md:p-5">
-          <span className="block truncate text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:font-black md:tracking-widest">
+        <div className="min-w-0 space-y-1 md:flex-1 md:space-y-2 md:p-4 lg:p-5">
+          <span className="block truncate text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:font-semibold md:tracking-wider">
             {mixedMeta(item)}
           </span>
 
@@ -111,9 +111,9 @@ export function MixedCard({
               text-slate-900
               transition-colors
               group-hover:text-[#1e1b4b]
-              md:text-base md:font-bold
+              md:text-base md:font-semibold md:leading-snug
               ${dark ? 'md:text-white md:group-hover:text-white' : ''}
-              ${large ? 'line-clamp-3 text-lg' : 'line-clamp-3 text-[14px]'}
+              ${large ? 'line-clamp-3 text-lg md:text-xl lg:text-2xl' : 'line-clamp-3 text-[14px] md:line-clamp-2'}
             `}
           >
             {item.title}
@@ -124,7 +124,7 @@ export function MixedCard({
               className={`
                 line-clamp-2 text-[11px]
                 leading-relaxed text-slate-500
-                md:text-xs
+                md:text-[13px]
                 ${dark ? 'md:text-slate-300' : 'md:text-slate-600'}
               `}
             >
@@ -149,8 +149,8 @@ export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
       className="
         bg-white
         md:rounded-2xl md:border
-        md:border-slate-200 md:px-5
-        md:py-6 md:shadow-sm
+        md:border-slate-200 md:px-4 lg:px-5
+        md:py-4 md:shadow-sm
       "
     >
       {/* Section Header */}
@@ -158,7 +158,7 @@ export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
         className="
           mb-2 flex items-center justify-between
           gap-3 border-b border-slate-200 pb-3
-          md:mb-4 md:pb-4
+          md:mb-2 md:pb-3
         "
       >
         <div className="flex min-w-0 items-center gap-2">
@@ -169,7 +169,7 @@ export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
               EDITORIAL SPOTLIGHT
             </small>
 
-            <h2 className="text-lg font-bold text-[#1e1b4b] md:text-2xl md:font-semibold">
+            <h2 className="text-lg font-bold text-[#1e1b4b] md:text-xl md:font-semibold">
               Featured Stories
             </h2>
           </div>
@@ -184,7 +184,7 @@ export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
       </div>
 
       {/* Headlines */}
-      <div className="divide-y divide-slate-200 md:space-y-2 md:divide-y-0">
+      <div className="divide-y divide-slate-200 md:space-y-0 md:divide-y-0">
         {items.slice(0, 3).map((item, index) => {
           const image = mixedImage(item);
 
@@ -212,9 +212,9 @@ export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
                 grid-cols-[minmax(100px,32%)_minmax(0,1fr)]
                 items-start gap-3 py-3
                 transition-all
-                md:flex md:rounded-xl
+                md:flex md:items-start md:gap-3 md:rounded-lg
                 md:border md:border-transparent
-                md:px-2.5 md:py-4
+                md:px-2 md:py-3
                 md:hover:border-slate-200
                 md:hover:bg-slate-50
               "
@@ -236,7 +236,7 @@ export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
               </div>
 
               {/* Desktop Number */}
-              <span className="hidden font-mono text-2xl font-black text-slate-300 group-hover:text-[#e11d48] md:block">
+              <span className="hidden font-mono text-2xl font-black text-slate-300 group-hover:text-[#e11d48] md:block md:shrink-0 md:text-xl md:font-semibold">
                 {String(index + 1).padStart(2, '0')}
               </span>
 
@@ -246,13 +246,20 @@ export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
                   {mixedMeta(item)}
                 </span>
 
-                <h3 className="line-clamp-3 text-[14px] font-semibold leading-[1.4] text-slate-900 transition-colors group-hover:text-[#1e1b4b] md:line-clamp-2 md:font-bold">
+                <h3 className="line-clamp-3 text-[14px] font-semibold leading-[1.4] text-slate-900 transition-colors group-hover:text-[#1e1b4b] md:line-clamp-3 md:text-[15px] md:font-semibold">
                   {item.title}
                 </h3>
 
                 {/* Mobile Description */}
                 {description && (
                   <p className="line-clamp-2 text-[11px] leading-relaxed text-slate-500 md:hidden">
+                    {description}
+                  </p>
+                )}
+
+                {/* Desktop Description */}
+                {description && (
+                  <p className="hidden text-xs leading-relaxed text-slate-500 md:line-clamp-2">
                     {description}
                   </p>
                 )}
@@ -316,7 +323,7 @@ export function MixedContent({
       <section
         className="
           grid grid-cols-1 gap-4
-          md:gap-8 lg:grid-cols-3
+          md:gap-5 lg:grid-cols-3 lg:items-stretch
         "
       >
         <div className="min-w-0 lg:col-span-2">
@@ -335,11 +342,11 @@ export function MixedContent({
       <section
         className="
           grid grid-cols-1 gap-0
-          md:grid-cols-2 md:gap-6
+          md:grid-cols-2 md:gap-4 lg:gap-5
           lg:grid-cols-3
         "
       >
-        <div className="border-b border-slate-200 md:col-span-2 md:border-0">
+        <div className="border-b border-slate-200 md:col-span-2 md:border-0 lg:row-span-3 lg:[&>article>a>div:first-child]:flex-1 lg:[&>article>a>div:first-child]:min-h-[260px] lg:[&>article>a>div:last-child]:flex-none">
           <MixedCard item={items[0]} large />
         </div>
 
@@ -357,7 +364,7 @@ export function MixedContent({
       <section
         className="
           bg-white
-          md:rounded-2xl md:bg-slate-900 md:p-8
+          md:rounded-xl md:bg-slate-900 md:p-5 lg:p-6
         "
       >
         {/* Section Header */}
@@ -365,7 +372,7 @@ export function MixedContent({
           className="
             mb-2 flex items-center gap-2
             border-b border-slate-200 pb-3
-            md:mb-5 md:border-slate-700 md:pb-4
+            md:mb-4 md:border-slate-700 md:pb-3
           "
         >
           <span className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden" />
@@ -375,14 +382,14 @@ export function MixedContent({
               SME TV ORIGINALS
             </small>
 
-            <h2 className="text-lg font-bold text-[#1e1b4b] md:text-2xl md:text-white">
+            <h2 className="text-lg font-bold text-[#1e1b4b] md:text-xl md:text-white">
               Featured Content
             </h2>
           </div>
         </div>
 
         {/* Content */}
-        <div className="grid grid-cols-1 gap-0 md:grid-cols-3 md:gap-6">
+        <div className="grid grid-cols-1 gap-0 md:grid-cols-3 md:gap-4 lg:gap-5">
           {items.slice(0, 3).map((item) => (
             <MixedCard item={item} dark key={`${mixedMeta(item)}-${item.id}`} />
           ))}
@@ -398,7 +405,7 @@ export function MixedContent({
       <section
         className="
           divide-y divide-slate-200 bg-white
-          md:space-y-2 md:divide-y-0
+          md:space-y-0 md:divide-y-0
           md:rounded-2xl md:border
           md:border-slate-200 md:p-4
         "
@@ -415,7 +422,7 @@ export function MixedContent({
                 transition-colors
                 md:items-center md:gap-4
                 md:border-b md:border-slate-100
-                md:p-3 md:last:border-0
+                md:rounded-lg md:p-3 md:last:border-0
                 md:hover:bg-slate-50
               "
             >
@@ -428,8 +435,8 @@ export function MixedContent({
                   font-mono text-sm font-bold
                   text-[#1e1b4b]
                   md:mt-0 md:h-auto md:w-auto
-                  md:bg-transparent md:text-xl
-                  md:font-black md:text-[#d92867]
+                  md:bg-transparent md:text-lg
+                  md:font-semibold md:text-[#d92867]
                 "
               >
                 {String(index + 1).padStart(2, '0')}
@@ -443,11 +450,11 @@ export function MixedContent({
                   md:gap-4 md:space-y-0
                 "
               >
-                <span className="block shrink-0 text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:font-black md:tracking-widest">
+                <span className="block shrink-0 text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:font-semibold md:tracking-wider">
                   {mixedMeta(item)}
                 </span>
 
-                <h3 className="line-clamp-3 min-w-0 flex-1 text-[14px] font-semibold leading-[1.4] text-slate-900 transition-colors group-hover:text-[#1e1b4b] md:line-clamp-1 md:font-bold">
+                <h3 className="line-clamp-3 min-w-0 flex-1 text-[14px] font-semibold leading-[1.4] text-slate-900 transition-colors group-hover:text-[#1e1b4b] md:line-clamp-2 md:text-[15px] md:font-semibold">
                   {item.title}
                 </h3>
 
@@ -470,7 +477,7 @@ export function MixedContent({
     <section
       className="
         grid grid-cols-1 gap-0
-        md:grid-cols-2 md:gap-6
+        md:grid-cols-2 md:gap-4 lg:gap-5
         lg:grid-cols-3
       "
     >

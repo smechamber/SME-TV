@@ -8,10 +8,10 @@ import ProgressiveImage from '../ProgressiveImage';
 
 export function TrendingSection({
   items,
-  mobileFilter,
+  filter,
 }: {
   items: HomepageItem[];
-  mobileFilter?: {
+  filter?: {
     topics: string[];
     selectedTopic: string;
     onSelect: (topic: string) => void;
@@ -41,38 +41,34 @@ export function TrendingSection({
     };
   }, []);
 
-  if (!items.length && !mobileFilter) return null;
+  if (!items.length && !filter) return null;
 
   return (
     <section
-      className="min-w-0 space-y-0 border-t border-slate-200 pt-3 md:space-y-5 md:border-t-0 md:pt-0"
+      className="min-w-0 space-y-0 border-t border-slate-200 pt-3 md:space-y-4 md:border-t-0 md:pt-0"
       aria-labelledby="trending-on-smetv"
     >
       {/* Section Header */}
-      <div
-        className={`flex min-h-10 items-center justify-between gap-3 mb-1 md:mb-0 md:justify-start md:gap-4 ${
-          items.length ? '' : 'md:hidden'
-        }`}
-      >
+      <div className="mb-1 flex min-h-10 items-center justify-between gap-3 md:mb-0 md:gap-4 md:border-b md:border-slate-200 md:pb-3">
         <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
-            className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden"
+            className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:h-6"
           />
           <h2
             id="trending-on-smetv"
-            className="text-lg font-bold tracking-tight text-[#1e1b4b] md:shrink-0 md:rounded-xl md:bg-[#1e1b4b] md:px-6 md:py-2 md:text-base md:font-medium md:uppercase md:tracking-wide md:text-white"
+            className="text-lg font-bold tracking-tight text-[#1e1b4b] md:shrink-0 md:text-xl md:font-bold"
           >
             Trending on SMETV
           </h2>
         </div>
 
-        {/* Mobile Filter */}
-        {mobileFilter && (
-          <details ref={filterRef} className="relative z-20 shrink-0 md:hidden">
+        {/* Topic Filter */}
+        {filter && (
+          <details ref={filterRef} className="relative z-20 shrink-0">
             <summary
               aria-label="Filter topics"
-              className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-slate-200 bg-white text-[#1e1b4b] transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d92867] [&::-webkit-details-marker]:hidden"
+              className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-slate-200 bg-white text-[#1e1b4b] transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d92867] md:w-auto md:gap-2 md:px-3 [&::-webkit-details-marker]:hidden"
             >
               <svg
                 width="20"
@@ -87,6 +83,7 @@ export function TrendingSection({
               >
                 <path d="M4 7h16M7 12h10m-7 5h4" />
               </svg>
+              <span className="hidden text-sm font-semibold md:inline">Filter</span>
             </summary>
 
             {/* Filter Dropdown */}
@@ -97,8 +94,8 @@ export function TrendingSection({
                 </p>
               </div>
 
-              {mobileFilter.topics.map((topic) => {
-                const isSelected = mobileFilter.selectedTopic === topic;
+              {filter.topics.map((topic) => {
+                const isSelected = filter.selectedTopic === topic;
 
                 return (
                   <button
@@ -106,7 +103,7 @@ export function TrendingSection({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => {
-                      mobileFilter.onSelect(topic);
+                      filter.onSelect(topic);
                       filterRef.current?.removeAttribute('open');
                     }}
                     className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
@@ -141,7 +138,7 @@ export function TrendingSection({
 
       {/* Trending Items */}
       <div
-        className={`grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-3 ${items.length ? '' : 'hidden'}`}
+        className={`grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-4 ${items.length ? '' : 'hidden'}`}
       >
         {items.map((item) => {
           const image = mixedImage(item);
@@ -177,29 +174,21 @@ export function TrendingSection({
                 focus-visible:outline-offset-2
                 focus-visible:outline-[#d92867]
                 sm:grid-cols-[145px_minmax(0,1fr)]
-                md:min-h-[132px]
-                md:grid-cols-[150px_minmax(0,1fr)]
-                md:items-stretch md:gap-0
-                md:overflow-hidden md:rounded
-                md:border md:border-slate-100
-                md:py-0 md:shadow-sm
+                md:min-h-[148px]
+                md:grid-cols-[minmax(120px,34%)_minmax(0,1fr)]
+                md:items-stretch md:gap-3
+                md:overflow-hidden md:rounded-xl
+                md:border md:border-slate-200
+                md:p-3 md:shadow-none
                 md:last:border-b
                 md:hover:-translate-y-0.5
                 md:hover:border-[#d8d3f2]
                 md:hover:shadow-md
-                lg:grid-cols-[200px_minmax(0,1fr)]
+                lg:grid-cols-[minmax(150px,36%)_minmax(0,1fr)]
               "
             >
               {/* Thumbnail */}
-              <div
-                className="
-                  relative aspect-[4/3] w-full
-                  overflow-hidden rounded-lg
-                  bg-slate-100
-                  md:aspect-auto md:min-h-full
-                  md:rounded-none
-                "
-              >
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100 md:aspect-[4/3] md:min-h-[120px] md:self-center md:rounded-lg">
                 {image ? (
                   <ProgressiveImage
                     src={image}
@@ -217,9 +206,9 @@ export function TrendingSection({
               </div>
 
               {/* Content */}
-              <div className="flex min-w-0 flex-col justify-center md:p-4">
+              <div className="flex min-w-0 flex-col justify-center md:py-1 md:pr-1">
                 {/* Category */}
-                <span className="truncate text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:font-semibold md:tracking-widest">
+                <span className="truncate text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:text-[10px] md:font-bold md:tracking-wide">
                   {mixedMeta(item)}
                 </span>
 
@@ -233,8 +222,8 @@ export function TrendingSection({
                     group-hover:text-[#28206f]
                     sm:text-[15px]
                     md:mt-1.5 md:line-clamp-2
-                    md:text-base md:font-bold
-                    md:uppercase md:leading-relaxed
+                    md:text-base md:font-semibold
+                    md:leading-snug
                   "
                 >
                   {item.title}
@@ -250,7 +239,7 @@ export function TrendingSection({
                 {/* Desktop Description */}
                 {(description || metadata) && (
                   <div className="hidden md:block">
-                    <p className="mt-2 line-clamp-1 text-[10px] font-medium text-slate-500">
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
                       {description || metadata}
                     </p>
                   </div>
@@ -261,9 +250,9 @@ export function TrendingSection({
         })}
       </div>
 
-      {/* Mobile Empty State */}
-      {!items.length && mobileFilter && (
-        <div className="rounded-lg border border-dashed border-slate-200 px-4 py-8 text-center md:hidden">
+      {/* Empty State */}
+      {!items.length && filter && (
+        <div className="rounded-lg border border-dashed border-slate-200 px-4 py-8 text-center">
           <p className="text-sm font-semibold text-slate-700">No trending content found</p>
 
           <p className="mt-1 text-xs text-slate-500">Try selecting a different topic.</p>
