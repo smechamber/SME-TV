@@ -1,7 +1,6 @@
 
 import Link from 'next/link';
 import type { EventItem } from '../../home-data';
-import EventCard from '../EventCard';
 import ProgressiveImage from '../ProgressiveImage';
 import { mixedImage } from './helpers';
 
@@ -83,9 +82,6 @@ function HomepageEventCard({
         overflow-hidden rounded-xl
         border border-slate-200 bg-white
         transition-all duration-200
-        md:rounded-2xl md:shadow-sm
-        md:hover:border-[#d8d3f2]
-        md:hover:shadow-md
       "
     >
       {/* Event Image */}
@@ -96,7 +92,7 @@ function HomepageEventCard({
         className="
           relative block aspect-video
           w-full overflow-hidden
-          bg-slate-100 md:aspect-auto md:h-48
+          bg-slate-100
         "
       >
         {image ? (
@@ -117,7 +113,7 @@ function HomepageEventCard({
 
       {/* Event Content */}
 
-      <div className="flex flex-1 flex-col p-3.5 md:p-5">
+      <div className="flex flex-1 flex-col p-3.5">
         <div className="flex-1 space-y-2">
 
           {/* Category & Date */}
@@ -142,7 +138,6 @@ function HomepageEventCard({
               text-[#1e1b4b]
               transition-colors
               group-hover:text-[#d92867]
-              md:text-lg md:font-bold
             "
           >
             <a href={item.clickUrl}>
@@ -153,7 +148,7 @@ function HomepageEventCard({
           {/* Location */}
 
           {item.location && (
-            <div className="flex items-start gap-1.5 text-[11px] font-medium text-slate-500 md:text-xs">
+            <div className="flex items-start gap-1.5 text-[11px] font-medium text-slate-500">
               <LocationIcon />
 
               <span className="min-w-0">
@@ -165,7 +160,7 @@ function HomepageEventCard({
           {/* Description */}
 
           {item.description && (
-            <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 md:text-sm">
+            <p className="line-clamp-2 text-xs leading-relaxed text-slate-500">
               {item.description}
             </p>
           )}
@@ -173,7 +168,7 @@ function HomepageEventCard({
 
         {/* Card Footer */}
 
-        <div className="mt-3 border-t border-slate-100 pt-3 md:mt-4 md:pt-4">
+        <div className="mt-3 border-t border-slate-100 pt-3">
           <a
             href={item.clickUrl}
             className="
@@ -245,22 +240,11 @@ export function UpcomingEventCards({
         </Link>
       </div>
 
-      {/* Mobile Cards */}
+      {/* Event Cards */}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:hidden">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.slice(0, 3).map((event) => (
           <HomepageEventCard
-            item={event}
-            key={event.id}
-          />
-        ))}
-      </div>
-
-      {/* Existing Desktop Cards */}
-
-      <div className="hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
-        {items.slice(0, 3).map((event) => (
-          <EventCard
             item={event}
             key={event.id}
           />
@@ -407,14 +391,7 @@ export function MixedEventLead({
         </h1>
 
         {item.description && (
-          <p
-            className="
-              line-clamp-3 text-xs
-              leading-relaxed text-slate-500
-              md:mt-4 md:line-clamp-none
-              md:text-sm md:text-slate-300
-            "
-          >
+          <p className="line-clamp-3 text-xs leading-relaxed text-slate-500 md:mt-4 md:line-clamp-none md:text-sm md:text-slate-300">
             {item.description}
           </p>
         )}
@@ -443,33 +420,9 @@ export function MixedEventLead({
         <div className="border-t border-slate-100 pt-3 md:border-0 md:pt-0">
           <a
             href={item.clickUrl}
-            className="
-              flex items-center justify-between
-              gap-2 text-xs font-semibold
-              text-[#1e1b4b]
-              transition-colors
-              hover:text-[#d92867]
-              md:inline-flex md:rounded-lg
-              md:bg-[#e11d48] md:px-6 md:py-3
-              md:font-bold md:uppercase
-              md:tracking-wider md:text-white
-              md:hover:bg-rose-700
-              md:hover:text-white
-            "
-          >
-            Event Details &amp; Registration
-
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
+            className="flex items-center justify-between gap-2 text-xs font-semibold text-[#1e1b4b] transition-colors hover:text-[#d92867] md:inline-flex md:rounded-lg md:bg-[#e11d48] md:px-6 md:py-3 md:font-bold md:uppercase md:tracking-wider md:text-white md:hover:bg-rose-700 md:hover:text-white">
+              Event Details &amp; Registration
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M7 17 17 7M7 7h10v10" />
             </svg>
           </a>
