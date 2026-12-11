@@ -126,13 +126,10 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
             );
           if (section.contentType === 'MIXED')
             return (
-              <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
-                <div>
-                  {/* <small className="block text-[10px] font-black uppercase tracking-widest text-[#e11d48]">
-                  {section.kind}
-                </small> */}
-                  {/* <h2 className="text-2xl font-bold text-[#1e1b4b]">{section.name}</h2> */}
-                </div>
+              <div
+                key={section.id}
+                className={`space-y-10 ${index === 1 ? 'pt-4 md:pt-16' : 'pt-4 md:pt-[88px]'}`}
+              >
                 <MixedContent items={section.items} design={section.design} />
                 {index === 0 && filters}
               </div>
@@ -166,7 +163,10 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
             );
           if (section.layout === 'HERO' || section.design === 'SPLIT_FEATURED' || index === 0)
             return (
-              <div key={section.id} className={`space-y-10 ${index === 1 ? 'pt-6' : 'pt-12'}`}>
+              <div
+                key={section.id}
+                className={`space-y-10 ${index === 1 ? 'pt-4 md:pt-6' : 'pt-4 md:pt-12'}`}
+              >
                 <section className="grid grid-cols-1 gap-8 lg:grid-cols-3">
                   <div className="lg:col-span-2">
                     <ArticleHero item={stories[0]} />
@@ -177,7 +177,7 @@ export default function DynamicHomepage({ sections }: { sections: HomepageSectio
               </div>
             );
           return (
-            <section key={section.id} className={index === 1 ? 'pt-6' : 'pt-12'}>
+            <section key={section.id} className={index === 1 ? 'pt-4 md:pt-6' : 'pt-4 md:pt-12'}>
               <ArticleCards items={stories} />
             </section>
           );
