@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -54,10 +53,10 @@ function CarouselMedia({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setVisible(entry.isIntersecting);
+        setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.6);
       },
       {
-        root: carouselRoot.current,
+        root: null,
         threshold: 0.6,
       }
     );
@@ -154,7 +153,7 @@ export function LatestCarousel({
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
+
 
   /* Carousel Scroll State */
 
@@ -173,27 +172,7 @@ export function LatestCarousel({
         scrollLeft + clientWidth < scrollWidth - 5
       );
 
-      const firstCard = carousel.firstElementChild;
 
-      if (firstCard) {
-        const cardWidth =
-          firstCard.getBoundingClientRect().width;
-
-        const gap =
-          parseFloat(
-            window.getComputedStyle(carousel).columnGap
-          ) || 0;
-
-        setActiveIndex(
-          Math.max(
-            0,
-            Math.min(
-              items.length - 1,
-              Math.round(scrollLeft / (cardWidth + gap))
-            )
-          )
-        );
-      }
     };
 
     updateScrollState();
@@ -250,29 +229,6 @@ export function LatestCarousel({
     });
   };
 
-  /* Scroll to Specific Card */
-
-  const scrollToItem = (index: number) => {
-    const carousel = carouselRef.current;
-
-    if (!carousel) return;
-
-    const firstCard = carousel.firstElementChild;
-
-    const cardWidth =
-      firstCard?.getBoundingClientRect().width ?? 280;
-
-    const gap =
-      parseFloat(
-        window.getComputedStyle(carousel).columnGap
-      ) || 0;
-
-    carousel.scrollTo({
-      left: index * (cardWidth + gap),
-      behavior: 'auto',
-    });
-  };
-
   if (!items.length) return null;
 
   return (
@@ -291,14 +247,12 @@ export function LatestCarousel({
     >
       {/* Section Header */}
 
-      <div className="mb-4 flex items-center justify-between gap-3 md:border-b md:border-slate-200 md:pb-3">
-        <div className="min-w-0">
-          <h2 className="text-xl font-bold tracking-tight text-[#1e1b4b] md:text-2xl md:font-semibold">
+      <div className="mb-3 flex min-h-10 items-center justify-between gap-3 md:mb-4 md:border-b md:border-slate-200 md:pb-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden" />
+          <h2 className="text-lg font-bold tracking-tight text-[#1e1b4b] md:text-2xl md:font-semibold">
             Recent Posts
           </h2>
-
-          {/* Mobile Accent Line */}
-          <div className="mt-1.5 h-[3px] w-10 rounded-full bg-[#d92867] md:hidden" />
         </div>
 
         {/* Navigation Buttons */}
@@ -367,11 +321,11 @@ export function LatestCarousel({
         ref={carouselRef}
         className="
           grid min-h-0 flex-1
-          auto-cols-[82%]
+          auto-cols-[76%]
           grid-flow-col grid-rows-1
           snap-x snap-mandatory
           gap-3 overflow-x-auto
-          overscroll-x-contain pb-2
+          overscroll-x-contain pb-0
           [scrollbar-width:none]
           [&::-webkit-scrollbar]:hidden
           sm:auto-cols-[65%]
@@ -424,8 +378,8 @@ export function LatestCarousel({
               className="
                 group relative flex min-h-0
                 snap-start flex-col
-                overflow-hidden rounded-xl
-                border border-slate-200
+                overflow-hidden rounded-none
+                border-0 md:rounded-xl md:border md:border-slate-200
                 bg-white transition-all
                 duration-200
                 hover:border-[#d8d3f2]
@@ -445,8 +399,8 @@ export function LatestCarousel({
                 className="
                   relative aspect-video
                   w-full shrink-0
-                  overflow-hidden bg-slate-100
-                  md:absolute md:inset-0
+                  overflow-hidden rounded-lg bg-slate-100
+                  md:rounded-none md:absolute md:inset-0
                   md:aspect-auto md:h-full
                 "
               >
@@ -465,23 +419,23 @@ export function LatestCarousel({
 
               {/* Mobile Content */}
 
-              <div className="flex min-w-0 flex-1 flex-col px-3.5 pb-4 pt-3 md:hidden">
+              <div className="flex min-w-0 flex-1 flex-col pb-1 pt-2 md:hidden">
                 {/* Category */}
 
-                <span className="truncate text-[10px] font-bold uppercase tracking-wider text-[#d92867]">
+                <span className="truncate text-[10px] font-bold uppercase tracking-wide text-[#d92867]">
                   {category}
                 </span>
 
                 {/* Title */}
 
-                <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#1e1b4b]">
+                <h3 className="mt-1 line-clamp-2 text-[14px] font-semibold leading-[1.4] sm:text-[15px] text-slate-900 transition-colors group-hover:text-[#1e1b4b]">
                   {item.title}
                 </h3>
 
                 {/* Short Description */}
 
                 {description && (
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500">
                     {description}
                   </p>
                 )}
@@ -505,32 +459,6 @@ export function LatestCarousel({
         })}
       </div>
 
-      {/* Mobile Pagination */}
-
-      {items.length > 1 && (
-        <div className="mt-2 flex items-center justify-center gap-1.5 md:hidden">
-          {items.map((item, index) => (
-            <button
-              key={`${mixedMeta(item)}-${item.id}`}
-              type="button"
-              onClick={() => scrollToItem(index)}
-              aria-label={`Go to post ${index + 1}`}
-              aria-current={
-                activeIndex === index ? 'true' : undefined
-              }
-              className="flex h-6 items-center justify-center px-0.5"
-            >
-              <span
-                className={`block h-1.5 rounded-full transition-all duration-200 ${
-                  activeIndex === index
-                    ? 'w-5 bg-[#1e1b4b]'
-                    : 'w-1.5 bg-slate-300'
-                }`}
-              />
-            </button>
-          ))}
-        </div>
-      )}
     </aside>
   );
 }

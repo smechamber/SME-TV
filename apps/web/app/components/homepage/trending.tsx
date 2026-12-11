@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -52,21 +51,24 @@ export function TrendingSection({
 
   return (
     <section
-      className="space-y-3 md:space-y-5"
+      className="min-w-0 space-y-0 border-t border-slate-200 pt-3 md:space-y-5 md:border-t-0 md:pt-0"
       aria-labelledby="trending-on-smetv"
     >
       {/* Section Header */}
       <div
-        className={`flex items-center justify-between gap-3 border-b border-slate-200 pb-3 md:justify-start md:gap-4 md:border-0 md:pb-0 ${
+        className={`flex min-h-10 items-center justify-between gap-3 mb-1 md:mb-0 md:justify-start md:gap-4 ${
           items.length ? '' : 'md:hidden'
         }`}
       >
+        <div className="flex min-w-0 items-center gap-2">
+          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden" />
         <h2
           id="trending-on-smetv"
-          className="shrink-0 rounded-md bg-[#1e1b4b] px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white md:rounded-xl md:px-6 md:py-2 md:text-base md:font-medium"
+          className="text-lg font-bold tracking-tight text-[#1e1b4b] md:shrink-0 md:rounded-xl md:bg-[#1e1b4b] md:px-6 md:py-2 md:text-base md:font-medium md:uppercase md:tracking-wide md:text-white"
         >
           Trending on SMETV
         </h2>
+        </div>
 
         {/* Mobile Filter */}
         {mobileFilter && (
@@ -76,7 +78,7 @@ export function TrendingSection({
           >
             <summary
               aria-label="Filter topics"
-              className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 bg-white text-[#1e1b4b] transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d92867] [&::-webkit-details-marker]:hidden"
+              className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-slate-200 bg-white text-[#1e1b4b] transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d92867] [&::-webkit-details-marker]:hidden"
             >
               <svg
                 width="20"
