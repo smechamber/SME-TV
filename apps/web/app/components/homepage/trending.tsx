@@ -3,13 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import type { HomepageItem } from '../../home-data';
-import {
-  isEvent,
-  isStory,
-  mixedHref,
-  mixedImage,
-  mixedMeta,
-} from './helpers';
+import { isEvent, isStory, mixedHref, mixedImage, mixedMeta } from './helpers';
 import ProgressiveImage from '../ProgressiveImage';
 
 export function TrendingSection({
@@ -61,21 +55,21 @@ export function TrendingSection({
         }`}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden" />
-        <h2
-          id="trending-on-smetv"
-          className="text-lg font-bold tracking-tight text-[#1e1b4b] md:shrink-0 md:rounded-xl md:bg-[#1e1b4b] md:px-6 md:py-2 md:text-base md:font-medium md:uppercase md:tracking-wide md:text-white"
-        >
-          Trending on SMETV
-        </h2>
+          <span
+            aria-hidden="true"
+            className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden"
+          />
+          <h2
+            id="trending-on-smetv"
+            className="text-lg font-bold tracking-tight text-[#1e1b4b] md:shrink-0 md:rounded-xl md:bg-[#1e1b4b] md:px-6 md:py-2 md:text-base md:font-medium md:uppercase md:tracking-wide md:text-white"
+          >
+            Trending on SMETV
+          </h2>
         </div>
 
         {/* Mobile Filter */}
         {mobileFilter && (
-          <details
-            ref={filterRef}
-            className="relative z-20 shrink-0 md:hidden"
-          >
+          <details ref={filterRef} className="relative z-20 shrink-0 md:hidden">
             <summary
               aria-label="Filter topics"
               className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-slate-200 bg-white text-[#1e1b4b] transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d92867] [&::-webkit-details-marker]:hidden"
@@ -104,8 +98,7 @@ export function TrendingSection({
               </div>
 
               {mobileFilter.topics.map((topic) => {
-                const isSelected =
-                  mobileFilter.selectedTopic === topic;
+                const isSelected = mobileFilter.selectedTopic === topic;
 
                 return (
                   <button
@@ -117,9 +110,7 @@ export function TrendingSection({
                       filterRef.current?.removeAttribute('open');
                     }}
                     className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-                      isSelected
-                        ? 'bg-[#1e1b4b] text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
+                      isSelected ? 'bg-[#1e1b4b] text-white' : 'text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     <span>{topic}</span>
@@ -150,29 +141,22 @@ export function TrendingSection({
 
       {/* Trending Items */}
       <div
-        className={`grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-3 ${
-          items.length ? '' : 'hidden'
-        }`}
+        className={`grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-3 ${items.length ? '' : 'hidden'}`}
       >
         {items.map((item) => {
           const image = mixedImage(item);
 
-          const description = isStory(item)
-            ? item.summary
-            : item.description;
+          const description = isStory(item) ? item.summary : item.description;
 
           const metadata = isEvent(item)
             ? item.location
             : isStory(item)
               ? item.publishedAt
-                ? new Date(item.publishedAt).toLocaleDateString(
-                    'en-IN',
-                    {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    }
-                  )
+                ? new Date(item.publishedAt).toLocaleDateString('en-IN', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
                 : ''
               : 'Watch now';
 
@@ -280,13 +264,9 @@ export function TrendingSection({
       {/* Mobile Empty State */}
       {!items.length && mobileFilter && (
         <div className="rounded-lg border border-dashed border-slate-200 px-4 py-8 text-center md:hidden">
-          <p className="text-sm font-semibold text-slate-700">
-            No trending content found
-          </p>
+          <p className="text-sm font-semibold text-slate-700">No trending content found</p>
 
-          <p className="mt-1 text-xs text-slate-500">
-            Try selecting a different topic.
-          </p>
+          <p className="mt-1 text-xs text-slate-500">Try selecting a different topic.</p>
         </div>
       )}
     </section>

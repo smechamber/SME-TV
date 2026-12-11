@@ -1,12 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import type { HomepageItem } from '../../home-data';
 import ProgressiveImage from '../ProgressiveImage';
@@ -58,7 +53,7 @@ function CarouselMedia({
       {
         root: null,
         threshold: 0.6,
-      }
+      },
     );
 
     observer.observe(element);
@@ -82,24 +77,16 @@ function CarouselMedia({
   }, [visible, youtubeId, directVideoUrl]);
 
   const thumbnail =
-    image ||
-    (youtubeId
-      ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
-      : undefined);
+    image || (youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : undefined);
 
   return (
-    <span
-      ref={ref}
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#1e1b4b]"
-    >
+    <span ref={ref} className="pointer-events-none absolute inset-0 overflow-hidden bg-[#1e1b4b]">
       {/* Thumbnail */}
       {thumbnail ? (
         <ProgressiveImage
           src={thumbnail}
           fallbackSrc={
-            youtubeId
-              ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg`
-              : undefined
+            youtubeId ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg` : undefined
           }
           alt=""
           className="absolute inset-0 h-full w-full"
@@ -144,16 +131,11 @@ function CarouselMedia({
    Latest Carousel
 ---------------------------------- */
 
-export function LatestCarousel({
-  items,
-}: {
-  items: HomepageItem[];
-}) {
+export function LatestCarousel({ items }: { items: HomepageItem[] }) {
   const carouselRef = useRef<HTMLDivElement>(null);
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
-
 
   /* Carousel Scroll State */
 
@@ -163,16 +145,11 @@ export function LatestCarousel({
     if (!carousel) return;
 
     const updateScrollState = () => {
-      const { scrollLeft, scrollWidth, clientWidth } =
-        carousel;
+      const { scrollLeft, scrollWidth, clientWidth } = carousel;
 
       setCanScrollLeft(scrollLeft > 5);
 
-      setCanScrollRight(
-        scrollLeft + clientWidth < scrollWidth - 5
-      );
-
-
+      setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 5);
     };
 
     updateScrollState();
@@ -184,22 +161,14 @@ export function LatestCarousel({
     window.addEventListener('resize', updateScrollState);
 
     const resizeObserver =
-      typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(updateScrollState)
-        : null;
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollState) : null;
 
     resizeObserver?.observe(carousel);
 
     return () => {
-      carousel.removeEventListener(
-        'scroll',
-        updateScrollState
-      );
+      carousel.removeEventListener('scroll', updateScrollState);
 
-      window.removeEventListener(
-        'resize',
-        updateScrollState
-      );
+      window.removeEventListener('resize', updateScrollState);
 
       resizeObserver?.disconnect();
     };
@@ -214,14 +183,9 @@ export function LatestCarousel({
 
     const firstCard = carousel.firstElementChild;
 
-    const cardWidth =
-      firstCard?.getBoundingClientRect().width ??
-      carousel.clientWidth * 0.88;
+    const cardWidth = firstCard?.getBoundingClientRect().width ?? carousel.clientWidth * 0.88;
 
-    const gap =
-      parseFloat(
-        window.getComputedStyle(carousel).columnGap
-      ) || 0;
+    const gap = parseFloat(window.getComputedStyle(carousel).columnGap) || 0;
 
     carousel.scrollBy({
       left: direction * (cardWidth + gap),
@@ -249,7 +213,10 @@ export function LatestCarousel({
 
       <div className="mb-3 flex min-h-10 items-center justify-between gap-3 md:mb-4 md:border-b md:border-slate-200 md:pb-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden" />
+          <span
+            aria-hidden="true"
+            className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden"
+          />
           <h2 className="text-lg font-bold tracking-tight text-[#1e1b4b] md:text-2xl md:font-semibold">
             Recent Posts
           </h2>
@@ -259,10 +226,7 @@ export function LatestCarousel({
 
         <div className="flex shrink-0 items-center gap-2 md:gap-1">
           {([-1, 1] as const).map((direction) => {
-            const disabled =
-              direction < 0
-                ? !canScrollLeft
-                : !canScrollRight;
+            const disabled = direction < 0 ? !canScrollLeft : !canScrollRight;
 
             return (
               <button
@@ -270,11 +234,7 @@ export function LatestCarousel({
                 type="button"
                 disabled={disabled}
                 onClick={() => scrollLatest(direction)}
-                aria-label={
-                  direction < 0
-                    ? 'Previous recent posts'
-                    : 'Next recent posts'
-                }
+                aria-label={direction < 0 ? 'Previous recent posts' : 'Next recent posts'}
                 className="
                   flex h-9 w-9 items-center
                   justify-center rounded-full
@@ -303,11 +263,7 @@ export function LatestCarousel({
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  {direction < 0 ? (
-                    <path d="m15 18-6-6 6-6" />
-                  ) : (
-                    <path d="m9 18 6-6-6-6" />
-                  )}
+                  {direction < 0 ? <path d="m15 18-6-6 6-6" /> : <path d="m9 18 6-6-6-6" />}
                 </svg>
               </button>
             );
@@ -337,35 +293,23 @@ export function LatestCarousel({
         {items.map((item) => {
           const image = mixedImage(item);
 
-          const youtubeId = isVideo(item)
-            ? youtubeIdForVideo(item)
-            : undefined;
+          const youtubeId = isVideo(item) ? youtubeIdForVideo(item) : undefined;
 
           const directVideoUrl =
-            isVideo(item) &&
-            item.videoUrl &&
-            !youtubeId
-              ? item.videoUrl
-              : undefined;
+            isVideo(item) && item.videoUrl && !youtubeId ? item.videoUrl : undefined;
 
-          const description = isStory(item)
-            ? item.summary
-            : item.description;
+          const description = isStory(item) ? item.summary : item.description;
 
           const category = mixedMeta(item);
 
           const date =
             isStory(item) && item.publishedAt
-              ? new Date(
-                  item.publishedAt
-                ).toLocaleDateString('en-IN', {
+              ? new Date(item.publishedAt).toLocaleDateString('en-IN', {
                   day: 'numeric',
                   month: 'short',
                 })
               : isEvent(item)
-                ? new Date(
-                    item.startsAt
-                  ).toLocaleDateString('en-IN', {
+                ? new Date(item.startsAt).toLocaleDateString('en-IN', {
                     day: 'numeric',
                     month: 'short',
                   })
@@ -458,7 +402,6 @@ export function LatestCarousel({
           );
         })}
       </div>
-
     </aside>
   );
 }

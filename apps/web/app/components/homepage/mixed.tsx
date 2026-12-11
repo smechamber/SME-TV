@@ -1,10 +1,17 @@
 import Link from 'next/link';
-import type { EventItem, HomepageItem, HomepageSection, Video } from '../../home-data';
+
+import type { HomepageItem, HomepageSection } from '../../home-data';
+
 import { isEvent, isStory, isVideo, mixedHref, mixedImage, mixedMeta } from './helpers';
+
 import { ArticleHero } from './articles';
 import { MixedVideoLead } from './videos';
 import { MixedEventLead } from './events';
 import ProgressiveImage from '../ProgressiveImage';
+
+/* ---------------------------------
+   Mixed Content Card
+---------------------------------- */
 
 export function MixedCard({
   item,
@@ -16,33 +23,110 @@ export function MixedCard({
   dark?: boolean;
 }) {
   const description = isStory(item) ? item.summary : item.description;
+
+  const image = mixedImage(item);
+
   return (
     <article
-      className={`group overflow-hidden rounded-2xl border ${dark ? 'border-slate-700 bg-slate-800' : 'border-slate-200 bg-white'} shadow-sm transition-shadow hover:shadow-md`}
+      className={`
+        group overflow-hidden
+        border-b border-slate-200
+        py-3 last:border-b-0
+        md:rounded-2xl md:border md:py-0
+        md:shadow-sm md:transition-shadow
+        md:hover:shadow-md
+        ${
+          dark
+            ? 'bg-transparent md:border-slate-700 md:bg-slate-800'
+            : 'bg-white md:border-slate-200'
+        }
+      `}
     >
-      <Link href={mixedHref(item)} className="block">
-        <div className={`relative ${large ? 'h-64' : 'h-40'} bg-slate-100`}>
-          {mixedImage(item) && (
+      <Link
+        href={mixedHref(item)}
+        className={`
+          grid items-start gap-3
+          md:block
+          ${large ? 'grid-cols-1' : 'grid-cols-[minmax(100px,32%)_minmax(0,1fr)]'}
+        `}
+      >
+        {/* Thumbnail */}
+        <div
+          className={`
+            relative w-full overflow-hidden
+            rounded-lg bg-slate-100
+            md:aspect-auto md:rounded-none
+            ${large ? 'aspect-video md:h-64' : 'aspect-[4/3] md:h-40'}
+          `}
+        >
+          {image ? (
             <ProgressiveImage
-              src={mixedImage(item)!}
+              src={image}
               alt=""
               className="absolute inset-0 h-full w-full"
-              imageClassName="h-full w-full object-cover"
+              imageClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1e1b4b] to-[#37306b]">
+              <span className="text-xs font-black uppercase tracking-widest text-white">
+                SME <span className="text-pink-400">TV</span>
+              </span>
+            </div>
+          )}
+
+          {/* Video Play Indicator */}
+          {isVideo(item) && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <span
+                className={`
+                  flex items-center justify-center
+                  rounded-full bg-black/50 text-white
+                  backdrop-blur-sm
+                  ${large ? 'h-11 w-11' : 'h-8 w-8'}
+                `}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </div>
           )}
         </div>
-        <div className="space-y-2 p-5">
-          <span className="text-[10px] font-black uppercase tracking-widest text-[#e11d48]">
+
+        {/* Card Content */}
+        <div className="min-w-0 space-y-1 md:space-y-2 md:p-5">
+          <span className="block truncate text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:font-black md:tracking-widest">
             {mixedMeta(item)}
           </span>
+
           <h3
-            className={`text-base font-bold leading-snug ${dark ? 'text-white' : 'text-slate-900'}`}
+            className={`
+              font-semibold leading-[1.4]
+              text-slate-900
+              transition-colors
+              group-hover:text-[#1e1b4b]
+              md:text-base md:font-bold
+              ${dark ? 'md:text-white md:group-hover:text-white' : ''}
+              ${large ? 'line-clamp-3 text-lg' : 'line-clamp-3 text-[14px]'}
+            `}
           >
             {item.title}
           </h3>
+
           {description && (
             <p
-              className={`line-clamp-2 text-xs leading-relaxed ${dark ? 'text-slate-300' : 'text-slate-600'}`}
+              className={`
+                line-clamp-2 text-[11px]
+                leading-relaxed text-slate-500
+                md:text-xs
+                ${dark ? 'md:text-slate-300' : 'md:text-slate-600'}
+              `}
             >
               {description}
             </p>
@@ -53,66 +137,160 @@ export function MixedCard({
   );
 }
 
+/* ---------------------------------
+   Featured Headlines
+---------------------------------- */
+
 export function MixedHeadlines({ items }: { items: HomepageItem[] }) {
+  if (!items.length) return null;
+
   return (
-    <aside className="rounded-2xl border border-slate-200 bg-white py-6 px-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-4">
-        <div>
-          <small className="block text-[10px] font-bold uppercase tracking-widest text-[#e11d48]">
-            EDITORIAL SPOTLIGHT
-          </small>
-          <h2 className="text-2xl font-semibold text-[#1e1b4b]">Featured Stories</h2>
+    <aside
+      className="
+        bg-white
+        md:rounded-2xl md:border
+        md:border-slate-200 md:px-5
+        md:py-6 md:shadow-sm
+      "
+    >
+      {/* Section Header */}
+      <div
+        className="
+          mb-2 flex items-center justify-between
+          gap-3 border-b border-slate-200 pb-3
+          md:mb-4 md:pb-4
+        "
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden" />
+
+          <div>
+            <small className="hidden text-[10px] font-bold uppercase tracking-widest text-[#e11d48] md:block">
+              EDITORIAL SPOTLIGHT
+            </small>
+
+            <h2 className="text-lg font-bold text-[#1e1b4b] md:text-2xl md:font-semibold">
+              Featured Stories
+            </h2>
+          </div>
         </div>
-        <Link href="/news" className="text-xs font-bold text-[#1e1b4b] hover:text-[#e11d48]">
+
+        <Link
+          href="/news"
+          className="shrink-0 text-xs font-semibold text-[#1e1b4b] transition-colors hover:text-[#d92867]"
+        >
           View All →
         </Link>
       </div>
-      <div className="space-y-2">
-        {items.slice(0, 3).map((item, index) => (
-          <Link
-            className="group flex items-start gap-3 rounded-xl border border-transparent px-2.5 py-4 transition-all hover:border-slate-200 hover:bg-slate-50"
-            href={mixedHref(item)}
-            key={item.id}
-          >
-            <span className="font-mono text-2xl font-black text-slate-300 group-hover:text-[#e11d48]">
-              0{index + 1}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="mb-1 flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#e11d48]">
+
+      {/* Headlines */}
+      <div className="divide-y divide-slate-200 md:space-y-2 md:divide-y-0">
+        {items.slice(0, 3).map((item, index) => {
+          const image = mixedImage(item);
+
+          const description = isStory(item) ? item.summary : item.description;
+
+          const metadata =
+            isStory(item) && item.publishedAt
+              ? new Date(item.publishedAt).toLocaleDateString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                })
+              : isEvent(item)
+                ? new Date(item.startsAt).toLocaleDateString('en-IN', {
+                    day: 'numeric',
+                    month: 'short',
+                  })
+                : 'Watch now';
+
+          return (
+            <Link
+              key={`${mixedMeta(item)}-${item.id}`}
+              href={mixedHref(item)}
+              className="
+                group grid
+                grid-cols-[minmax(100px,32%)_minmax(0,1fr)]
+                items-start gap-3 py-3
+                transition-all
+                md:flex md:rounded-xl
+                md:border md:border-transparent
+                md:px-2.5 md:py-4
+                md:hover:border-slate-200
+                md:hover:bg-slate-50
+              "
+            >
+              {/* Mobile Thumbnail */}
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-slate-100 md:hidden">
+                {image ? (
+                  <ProgressiveImage
+                    src={image}
+                    alt=""
+                    className="absolute inset-0 h-full w-full"
+                    imageClassName="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#1e1b4b]">
+                    <span className="text-[10px] font-bold text-white">SME TV</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Number */}
+              <span className="hidden font-mono text-2xl font-black text-slate-300 group-hover:text-[#e11d48] md:block">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+
+              {/* Content */}
+              <div className="min-w-0 flex-1 space-y-1">
+                <span className="block truncate text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:tracking-wider">
                   {mixedMeta(item)}
                 </span>
+
+                <h3 className="line-clamp-3 text-[14px] font-semibold leading-[1.4] text-slate-900 transition-colors group-hover:text-[#1e1b4b] md:line-clamp-2 md:font-bold">
+                  {item.title}
+                </h3>
+
+                {/* Mobile Description */}
+                {description && (
+                  <p className="line-clamp-2 text-[11px] leading-relaxed text-slate-500 md:hidden">
+                    {description}
+                  </p>
+                )}
+
+                {/* Desktop Metadata */}
+                <small className="hidden text-[11px] font-medium text-slate-400 md:block">
+                  {metadata}
+                </small>
               </div>
-              <h3 className="line-clamp-2 text-sm font-bold leading-snug text-slate-800">
-                {item.title}
-              </h3>
-              <small className="mt-1 block text-[11px] font-medium text-slate-400">
-                {isStory(item) && item.publishedAt
-                  ? new Date(item.publishedAt).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                    })
-                  : isEvent(item)
-                    ? new Date(item.startsAt).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'short',
-                      })
-                    : 'Watch now'}
-              </small>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </div>
     </aside>
   );
 }
 
+/* ---------------------------------
+   Mixed Lead
+---------------------------------- */
+
 export function MixedLead({ item }: { item?: HomepageItem }) {
   if (!item) return null;
-  if (isStory(item)) return <ArticleHero item={item} />;
-  if (isVideo(item)) return <MixedVideoLead item={item} />;
+
+  if (isStory(item)) {
+    return <ArticleHero item={item} />;
+  }
+
+  if (isVideo(item)) {
+    return <MixedVideoLead item={item} />;
+  }
+
   return <MixedEventLead item={item} />;
 }
+
+/* ---------------------------------
+   Dynamic Homepage Content
+---------------------------------- */
 
 export function MixedContent({
   items,
@@ -121,78 +299,183 @@ export function MixedContent({
   items: HomepageItem[];
   design: HomepageSection['design'];
 }) {
+  if (!items.length) return null;
+
+  /* SPLIT FEATURED */
+
   if (design === 'SPLIT_FEATURED') {
     const featuredVideo = items.find(isVideo);
+
     const leadItem = featuredVideo ?? items[0];
+
     const headlineItems = featuredVideo
-      ? items.filter((item) => item.id !== featuredVideo.id)
+      ? items.filter((item) => item !== featuredVideo)
       : items.slice(1);
 
     return (
-      <section className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <section
+        className="
+          grid grid-cols-1 gap-4
+          md:gap-8 lg:grid-cols-3
+        "
+      >
+        <div className="min-w-0 lg:col-span-2">
           {featuredVideo ? <MixedVideoLead item={featuredVideo} /> : <MixedLead item={leadItem} />}
         </div>
+
         <MixedHeadlines items={headlineItems} />
       </section>
     );
   }
+
+  /* FEATURED GRID */
+
   if (design === 'FEATURED_GRID') {
     return (
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div className="md:col-span-2">
+      <section
+        className="
+          grid grid-cols-1 gap-0
+          md:grid-cols-2 md:gap-6
+          lg:grid-cols-3
+        "
+      >
+        <div className="border-b border-slate-200 md:col-span-2 md:border-0">
           <MixedCard item={items[0]} large />
         </div>
+
         {items.slice(1, 4).map((item) => (
-          <MixedCard item={item} key={item.id} />
+          <MixedCard item={item} key={`${mixedMeta(item)}-${item.id}`} />
         ))}
       </section>
     );
   }
+
+  /* DARK BAND */
+
   if (design === 'DARK_BAND') {
     return (
-      <section className="rounded-2xl bg-slate-900 p-6 md:p-8">
-        <div className="mb-5 border-b border-slate-700 pb-4">
-          <small className="block text-[10px] font-black uppercase tracking-widest text-[#e11d48]">
-            SME TV ORIGINALS
-          </small>
-          <h2 className="text-2xl font-bold text-white">Featured Content</h2>
+      <section
+        className="
+          bg-white
+          md:rounded-2xl md:bg-slate-900 md:p-8
+        "
+      >
+        {/* Section Header */}
+        <div
+          className="
+            mb-2 flex items-center gap-2
+            border-b border-slate-200 pb-3
+            md:mb-5 md:border-slate-700 md:pb-4
+          "
+        >
+          <span className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden" />
+
+          <div>
+            <small className="hidden text-[10px] font-black uppercase tracking-widest text-[#e11d48] md:block">
+              SME TV ORIGINALS
+            </small>
+
+            <h2 className="text-lg font-bold text-[#1e1b4b] md:text-2xl md:text-white">
+              Featured Content
+            </h2>
+          </div>
         </div>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+
+        {/* Content */}
+        <div className="grid grid-cols-1 gap-0 md:grid-cols-3 md:gap-6">
           {items.slice(0, 3).map((item) => (
-            <MixedCard item={item} dark key={item.id} />
+            <MixedCard item={item} dark key={`${mixedMeta(item)}-${item.id}`} />
           ))}
         </div>
       </section>
     );
   }
+
+  /* COMPACT LIST */
+
   if (design === 'COMPACT_LIST') {
     return (
-      <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4">
-        {items.map((item, index) => (
-          <Link
-            href={mixedHref(item)}
-            className="flex items-center gap-4 border-b border-slate-100 p-3 last:border-0 hover:bg-slate-50"
-            key={item.id}
-          >
-            <span className="font-mono text-xl font-black text-[#d92867]">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <span className="text-[10px] font-black uppercase tracking-widest text-[#d92867]">
-              {mixedMeta(item)}
-            </span>
-            <h3 className="min-w-0 flex-1 truncate text-sm font-bold text-slate-800">
-              {item.title}
-            </h3>
-          </Link>
-        ))}
+      <section
+        className="
+          divide-y divide-slate-200 bg-white
+          md:space-y-2 md:divide-y-0
+          md:rounded-2xl md:border
+          md:border-slate-200 md:p-4
+        "
+      >
+        {items.map((item, index) => {
+          const description = isStory(item) ? item.summary : item.description;
+
+          return (
+            <Link
+              href={mixedHref(item)}
+              key={`${mixedMeta(item)}-${item.id}`}
+              className="
+                group flex items-start gap-3 py-3
+                transition-colors
+                md:items-center md:gap-4
+                md:border-b md:border-slate-100
+                md:p-3 md:last:border-0
+                md:hover:bg-slate-50
+              "
+            >
+              {/* List Number */}
+              <span
+                className="
+                  mt-1 flex h-8 w-8 shrink-0
+                  items-center justify-center
+                  rounded-md bg-slate-100
+                  font-mono text-sm font-bold
+                  text-[#1e1b4b]
+                  md:mt-0 md:h-auto md:w-auto
+                  md:bg-transparent md:text-xl
+                  md:font-black md:text-[#d92867]
+                "
+              >
+                {String(index + 1).padStart(2, '0')}
+              </span>
+
+              {/* List Content */}
+              <div
+                className="
+                  min-w-0 flex-1 space-y-1
+                  md:flex md:items-center
+                  md:gap-4 md:space-y-0
+                "
+              >
+                <span className="block shrink-0 text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:font-black md:tracking-widest">
+                  {mixedMeta(item)}
+                </span>
+
+                <h3 className="line-clamp-3 min-w-0 flex-1 text-[14px] font-semibold leading-[1.4] text-slate-900 transition-colors group-hover:text-[#1e1b4b] md:line-clamp-1 md:font-bold">
+                  {item.title}
+                </h3>
+
+                {description && (
+                  <p className="line-clamp-2 text-[11px] leading-relaxed text-slate-500 md:hidden">
+                    {description}
+                  </p>
+                )}
+              </div>
+            </Link>
+          );
+        })}
       </section>
     );
   }
+
+  /* DEFAULT GRID */
+
   return (
-    <section className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <section
+      className="
+        grid grid-cols-1 gap-0
+        md:grid-cols-2 md:gap-6
+        lg:grid-cols-3
+      "
+    >
       {items.map((item) => (
-        <MixedCard item={item} key={item.id} />
+        <MixedCard item={item} key={`${mixedMeta(item)}-${item.id}`} />
       ))}
     </section>
   );
