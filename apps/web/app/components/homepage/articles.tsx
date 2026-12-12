@@ -7,20 +7,10 @@ export function ArticleHero({ item }: { item?: Story }) {
 
   return (
     <article
-      className="
-        group relative overflow-hidden bg-white
-        md:min-h-[500px] md:rounded-2xl md:shadow-md
-      "
-    >
+      className="group relative overflow-hidden bg-white md:min-h-[500px] md:rounded-2xl md:shadow-md">
       {/* Hero Image */}
       <div
-        className="
-          relative aspect-video overflow-hidden
-          rounded-lg bg-[#1e1b4b]
-          md:absolute md:inset-0
-          md:aspect-auto md:rounded-none
-        "
-      >
+        className="relative aspect-video overflow-hidden rounded-lg bg-[#1e1b4b] md:absolute md:inset-0 md:aspect-auto md:rounded-none">
         {item.imageUrl ? (
           <ProgressiveImage
             src={item.imageUrl}
@@ -43,22 +33,9 @@ export function ArticleHero({ item }: { item?: Story }) {
 
       {/* Hero Content */}
       <div
-        className="
-          relative z-10 flex flex-col
-          justify-end gap-2.5 py-3
-          md:min-h-[500px] md:gap-3 md:p-8
-        "
-      >
+        className="relative z-10 flex flex-col justify-end gap-2.5 py-3 md:min-h-[500px] md:gap-3 md:p-8">
         <div className="flex items-center gap-2">
-          <span
-            className="
-              text-[10px] font-bold uppercase
-              tracking-wide text-[#d92867]
-              md:rounded md:bg-[#e11d48]
-              md:px-3 md:py-1
-              md:tracking-widest md:text-white
-            "
-          >
+          <span className=" text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:rounded md:bg-[#e11d48] md:px-3 md:py-1 md:tracking-widest md:text-white ">
             {item.category?.name ?? 'SME NEWS'}
           </span>
 
@@ -69,27 +46,12 @@ export function ArticleHero({ item }: { item?: Story }) {
           )}
         </div>
 
-        <h1
-          className="
-            text-xl font-bold leading-tight
-            text-[#1e1b4b] transition-colors
-            group-hover:text-[#d92867]
-            md:text-4xl md:text-white
-            md:group-hover:text-rose-200
-          "
-        >
+        <h1 className="text-xl font-bold leading-tight text-[#1e1b4b] transition-colors group-hover:text-[#d92867] md:text-4xl md:text-white md:group-hover:text-rose-200">
           <Link href={`/news/${item.slug}`}>{item.title}</Link>
         </h1>
 
         {item.summary && (
-          <p
-            className="
-              line-clamp-3 max-w-2xl
-              text-xs leading-relaxed text-slate-500
-              md:line-clamp-none md:text-base
-              md:text-slate-300
-            "
-          >
+          <p className="line-clamp-3 max-w-2xl text-xs leading-relaxed text-slate-500 md:line-clamp-none md:text-base md:text-slate-300">
             {item.summary}
           </p>
         )}
@@ -97,17 +59,7 @@ export function ArticleHero({ item }: { item?: Story }) {
         <div className="pt-1 md:pt-3">
           <Link
             href={`/news/${item.slug}`}
-            className="
-              inline-flex items-center gap-2
-              text-xs font-bold text-[#1e1b4b]
-              transition-colors hover:text-[#d92867]
-              md:rounded-lg md:bg-[#e11d48]
-              md:px-6 md:py-3 md:uppercase
-              md:tracking-wider md:text-white
-              md:shadow-md md:hover:bg-rose-700
-              md:hover:text-white
-            "
-          >
+            className="inline-flex items-center gap-2 text-xs font-bold text-[#1e1b4b] transition-colors hover:text-[#d92867] md:rounded-lg md:bg-[#e11d48] md:px-6 md:py-3 md:uppercase md:tracking-wider md:text-white md:shadow-md md:hover:bg-rose-700 md:hover:text-white">
             Read Full Story
             <span aria-hidden="true">→</span>
           </Link>
@@ -129,13 +81,7 @@ export function Headlines({ items }: { items: Story[] }) {
       "
     >
       {/* Section Header */}
-      <div
-        className="
-          mb-2 flex items-center justify-between
-          gap-3 border-b border-slate-200 pb-3
-          md:mb-4 md:pb-4
-        "
-      >
+      <div className="mb-2 flex items-center justify-between gap-3 border-b border-slate-200 pb-3 md:mb-4 md:pb-4">
         <div className="flex min-w-0 items-center gap-2">
           <span className="h-5 w-1 shrink-0 rounded-full bg-[#d92867] md:hidden" />
 
@@ -162,15 +108,7 @@ export function Headlines({ items }: { items: Story[] }) {
           <Link
             href={`/news/${story.slug}`}
             key={story.id}
-            className="
-              group grid grid-cols-[minmax(100px,32%)_minmax(0,1fr)]
-              items-start gap-3 py-3
-              transition-all
-              md:flex md:gap-4 md:rounded-xl
-              md:border md:border-transparent md:p-3
-              md:hover:border-slate-200 md:hover:bg-slate-50
-            "
-          >
+            className="group grid grid-cols-[minmax(100px,32%)_minmax(0,1fr)] items-start gap-3 py-3 transition-all md:flex md:gap-4 md:rounded-xl md:border md:border-transparent md:p-3 md:hover:border-slate-200 md:hover:bg-slate-50">
             {/* Mobile Thumbnail */}
             <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-slate-100 md:hidden">
               {story.imageUrl ? (
@@ -231,37 +169,16 @@ export function ArticleCards({ items }: { items: Story[] }) {
 
   return (
     <div
-      className="
-        grid grid-cols-1 gap-0
-        divide-y divide-slate-200
-        md:grid-cols-2 md:gap-6 md:divide-y-0
-        lg:grid-cols-3
-      "
-    >
+      className="grid grid-cols-1 gap-0 divide-y divide-slate-200 md:grid-cols-2 md:gap-6 md:divide-y-0 lg:grid-cols-3">
       {items.map((story, index) => (
         <article
           key={story.id}
-          className={`
-            group grid items-start gap-3 bg-white py-3
-            grid-cols-[minmax(100px,32%)_minmax(0,1fr)]
-            md:flex md:flex-col md:justify-between
-            md:gap-0 md:overflow-hidden md:rounded-2xl
-            md:border md:border-slate-200
-            md:py-0 md:shadow-sm
-            md:transition-all md:hover:shadow-md
-            ${index === 0 ? 'md:col-span-2 md:flex-row lg:col-span-2' : ''}
-          `}
-        >
+          className={`group grid items-start gap-3 bg-white py-3 grid-cols-[minmax(100px,32%)_minmax(0,1fr)] md:flex md:flex-col md:justify-between md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:border-slate-200 md:py-0 md:shadow-sm md:transition-all md:hover:shadow-md ${index === 0 ? 'md:col-span-2 md:flex-row lg:col-span-2' : ''} `}>
           {/* Thumbnail */}
           <Link
             href={`/news/${story.slug}`}
             aria-label={story.title}
-            className={`
-              relative block aspect-[4/3]
-              overflow-hidden rounded-lg bg-slate-100
-              md:aspect-auto md:rounded-none
-              ${index === 0 ? 'md:min-h-[250px] md:w-1/2' : 'md:h-48'}
-            `}
+            className={` relative block aspect-[4/3] overflow-hidden rounded-lg bg-slate-100 md:aspect-auto md:rounded-none ${index === 0 ? 'md:min-h-[250px] md:w-1/2' : 'md:h-48'} `}
           >
             {story.imageUrl ? (
               <ProgressiveImage
@@ -284,11 +201,7 @@ export function ArticleCards({ items }: { items: Story[] }) {
 
           {/* Article Content */}
           <div
-            className={`
-              flex min-w-0 flex-col justify-between
-              md:space-y-3 md:p-5
-              ${index === 0 ? 'md:w-1/2' : 'md:flex-1'}
-            `}
+            className={`flex min-w-0 flex-col justify-between md:space-y-3 md:p-5 ${index === 0 ? 'md:w-1/2' : 'md:flex-1'}`}
           >
             <div className="space-y-1 md:space-y-2">
               <span className="block truncate text-[10px] font-bold uppercase tracking-wide text-[#d92867] md:font-black md:tracking-widest">

@@ -161,32 +161,7 @@ export function TrendingSection({
             <Link
               key={item.id}
               href={mixedHref(item)}
-              className="
-                group grid
-                grid-cols-[minmax(100px,32%)_minmax(0,1fr)]
-                items-start gap-3
-                border-b border-slate-200
-                bg-white py-3
-                transition-all duration-200
-                last:border-b-0
-                focus-visible:outline
-                focus-visible:outline-2
-                focus-visible:outline-offset-2
-                focus-visible:outline-[#d92867]
-                sm:grid-cols-[145px_minmax(0,1fr)]
-                md:min-h-[148px]
-                md:grid-cols-[minmax(120px,34%)_minmax(0,1fr)]
-                md:items-stretch md:gap-3
-                md:overflow-hidden md:rounded-xl
-                md:border md:border-slate-200
-                md:p-3 md:shadow-none
-                md:last:border-b
-                md:hover:-translate-y-0.5
-                md:hover:border-[#d8d3f2]
-                md:hover:shadow-md
-                lg:grid-cols-[minmax(150px,36%)_minmax(0,1fr)]
-              "
-            >
+              className="group grid grid-cols-[minmax(100px,32%)_minmax(0,1fr)] items-start gap-3 border-b border-slate-200 bg-white py-3 transition-all duration-200 last:border-b-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d92867]sm:grid-cols-[145px_minmax(0,1fr)] md:min-h-[148px] md:grid-cols-[minmax(120px,34%)_minmax(0,1fr)] md:items-stretch md:gap-3 md:overflow-hidden md:rounded-xl md:border md:border-slate-200 md:p-3 md:shadow-none md:last:border-b md:hover:-translate-y-0.5 md:hover:border-[#d8d3f2] md:hover:shadow-md lg:grid-cols-[minmax(150px,36%)_minmax(0,1fr)]">
               {/* Thumbnail */}
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100 md:aspect-[4/3] md:min-h-[120px] md:self-center md:rounded-lg">
                 {image ? (
@@ -213,19 +188,7 @@ export function TrendingSection({
                 </span>
 
                 {/* Title */}
-                <h3
-                  className="
-                    mt-1 line-clamp-3
-                    text-[14px] font-semibold
-                    leading-[1.4] text-slate-900
-                    transition-colors
-                    group-hover:text-[#28206f]
-                    sm:text-[15px]
-                    md:mt-1.5 md:line-clamp-2
-                    md:text-base md:font-semibold
-                    md:leading-snug
-                  "
-                >
+                <h3 className="mt-1 line-clamp-3 text-[14px] font-semibold leading-[1.4] text-slate-900 transition-colors group-hover:text-[#28206f]sm:text-[15px] md:mt-1.5 md:line-clamp-2 md:text-base md:font-semibold md:leading-snug">
                   {item.title}
                 </h3>
 

@@ -325,18 +325,7 @@ export function MixedEventLead({
   const image = mixedImage(item);
 
   return (
-    <article
-      className="
-        group relative flex flex-col
-        justify-between overflow-hidden
-        rounded-xl border border-slate-200
-        bg-white
-        md:min-h-[500px]
-        md:rounded-2xl md:border-0
-        md:bg-[#1e1b4b] md:p-8
-        md:text-white md:shadow-md
-      "
-    >
+    <article className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white md:min-h-[500px] md:rounded-2xl md:border-0 md:bg-[#1e1b4b] md:p-8 md:text-white md:shadow-md">
       {/* Mobile Featured Image */}
 
       <a

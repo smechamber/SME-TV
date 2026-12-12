@@ -30,19 +30,7 @@ export function HeroVideoPanel({ video }: { video?: Video }) {
   }, [video?.id]);
 
   return (
-    <article
-      className="
-        relative -mx-4 aspect-video
-        h-auto min-h-0
-        w-[calc(100%+2rem)]
-        self-start bg-slate-950 shadow-md
-        sm:mx-0 sm:w-full
-        sm:overflow-hidden sm:rounded-2xl
-        md:aspect-video md:h-auto
-        md:min-h-0 md:self-start
-        lg:col-span-2
-      "
-    >
+    <article className="relative -mx-4 aspect-video h-auto min-h-0 w-[calc(100%+2rem)] self-start bg-slate-950 shadow-md sm:mx-0 sm:w-full sm:overflow-hidden sm:rounded-2xl md:aspect-video md:h-auto md:min-h-0 md:self-start lg:col-span-2">
       {video ? (
         <>
           {playable ? (
