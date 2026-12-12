@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import AdSlot from './AdSlot';
+import MobileBottomNav from './MobileBottomNav';
 
 export default function Footer() {
   return (
@@ -53,33 +54,7 @@ export default function Footer() {
         </div>
       </footer>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex items-center justify-around py-2 px-2 z-50 text-[10px] font-bold uppercase tracking-wider shadow-lg">
-        <Link className="flex flex-col items-center gap-0.5 text-[#e11d48]" href="/">
-          <span className="text-base">⌂</span>
-          <span>Home</span>
-        </Link>
-        <Link
-          href="/news"
-          className="flex flex-col items-center gap-0.5 text-slate-600 hover:text-[#e11d48]"
-        >
-          <span className="text-base">▤</span>
-          <span>News</span>
-        </Link>
-        <Link
-          href="/videos"
-          className="flex flex-col items-center gap-0.5 text-slate-600 hover:text-[#e11d48]"
-        >
-          <span>Watch</span>
-        </Link>
-        <Link
-          href="#market"
-          className="flex flex-col items-center gap-0.5 text-slate-600 hover:text-[#e11d48]"
-        >
-          <span className="text-base">⌁</span>
-          <span>Markets</span>
-        </Link>
-      </nav>
+      <MobileBottomNav />
     </>
   );
 }

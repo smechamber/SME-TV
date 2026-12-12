@@ -15,7 +15,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://www.youtube.com" />
         <link rel="preconnect" href="https://img.youtube.com" />
       </head>
-      <body className="flex min-h-screen flex-col bg-white font-[Arial,Helvetica,sans-serif] text-[#1b1930] antialiased">
+      <body className="flex min-h-screen flex-col bg-white pb-[calc(4.5rem+env(safe-area-inset-bottom))] font-[Arial,Helvetica,sans-serif] text-[#1b1930] antialiased md:pb-0">
         <Header />
         <div className="flex-1">{children}</div>
         <Footer />

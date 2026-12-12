@@ -9,8 +9,6 @@ import {
   FaYoutube,
   FaLinkedinIn,
   FaSearch,
-  FaBars,
-  FaTimes,
   FaChevronDown,
 } from 'react-icons/fa';
 
@@ -21,7 +19,6 @@ export default function Header() {
       href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
     return `text-xs font-bold uppercase tracking-wider transition-all py-3 px-3 rounded-md ${active ? 'text-[#e11d48] border-b-2 border-[#e11d48]' : 'text-slate-700 hover:text-[#e11d48]'}`;
   };
-  const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [time, setTime] = useState<string>('');
   const [date, setDate] = useState<string>('');
@@ -72,14 +69,7 @@ export default function Header() {
       {/* Main Header */}
       <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <button
-              className="md:hidden text-xl text-[#1e1b4b] hover:text-[#e11d48] focus:outline-none transition-colors p-1"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Toggle menu"
-            >
-              {menuOpen ? <FaTimes /> : <FaBars />}
-            </button>
+          <div className="flex w-9 items-center gap-4 sm:w-10 md:w-auto">
             <div className="hidden lg:flex items-center gap-2.5">
               <a
                 href="https://www.facebook.com/SMEtvIndia/"
@@ -134,7 +124,7 @@ export default function Header() {
             </button>
             <Link
               href="/register"
-              className="hidden sm:inline-flex px-5 py-2.5 rounded-lg bg-[#1e1b4b] hover:bg-[#2e2a72] text-white font-bold text-xs tracking-wider uppercase transition-all shadow-md"
+              className="hidden md:inline-flex px-5 py-2.5 rounded-lg bg-[#1e1b4b] hover:bg-[#2e2a72] text-white font-bold text-xs tracking-wider uppercase transition-all shadow-md"
             >
               Register
             </Link>
@@ -144,43 +134,39 @@ export default function Header() {
 
       {/* Navigation Bar */}
       <nav
-        className={`relative z-50 bg-white border-b border-slate-200 shadow-sm md:block ${menuOpen ? 'block' : 'hidden'}`}
+        className="relative z-50 hidden border-b border-slate-200 bg-white shadow-sm md:block"
       >
         <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row md:items-center justify-between py-2 md:py-0">
           <div className="flex flex-col md:flex-row md:items-center gap-1">
-            <Link className={navLinkClass('/')} href="/" onClick={() => setMenuOpen(false)}>
+            <Link className={navLinkClass('/')} href="/">
               Home
             </Link>
 
-            <Link className={navLinkClass('/news')} href="/news" onClick={() => setMenuOpen(false)}>
+            <Link className={navLinkClass('/news')} href="/news">
               News
             </Link>
 
             <Link
               className={navLinkClass('/videos')}
               href="/videos"
-              onClick={() => setMenuOpen(false)}
             >
               Videos
             </Link>
             <Link
               className={navLinkClass('/events')}
               href="/events"
-              onClick={() => setMenuOpen(false)}
             >
               Events
             </Link>
             <Link
               className={navLinkClass('/opportunities')}
               href="/opportunities"
-              onClick={() => setMenuOpen(false)}
             >
               Opportunities
             </Link>
             <Link
               className={navLinkClass('/activities')}
               href="/activities"
-              onClick={() => setMenuOpen(false)}
             >
               Activities
             </Link>
@@ -207,7 +193,6 @@ export default function Header() {
                   href="/about"
                   onClick={() => {
                     setAboutOpen(false);
-                    setMenuOpen(false);
                   }}
                   className="block px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#e11d48]"
                 >
@@ -217,7 +202,6 @@ export default function Header() {
                   href="/founder"
                   onClick={() => {
                     setAboutOpen(false);
-                    setMenuOpen(false);
                   }}
                   className="block px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#e11d48]"
                 >
@@ -227,7 +211,6 @@ export default function Header() {
                   href="/initiated-by"
                   onClick={() => {
                     setAboutOpen(false);
-                    setMenuOpen(false);
                   }}
                   className="block px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#e11d48]"
                 >
@@ -237,7 +220,6 @@ export default function Header() {
                   href="/partners"
                   onClick={() => {
                     setAboutOpen(false);
-                    setMenuOpen(false);
                   }}
                   className="block px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#e11d48]"
                 >
@@ -247,7 +229,6 @@ export default function Header() {
                   href="/partnership"
                   onClick={() => {
                     setAboutOpen(false);
-                    setMenuOpen(false);
                   }}
                   className="block px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#e11d48]"
                 >
@@ -259,16 +240,8 @@ export default function Header() {
             <Link
               className={navLinkClass('/contact')}
               href="/contact"
-              onClick={() => setMenuOpen(false)}
             >
               Contact Us
-            </Link>
-            <Link
-              className="md:hidden inline-flex w-max rounded-lg bg-[#1e1b4b] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md"
-              href="/register"
-              onClick={() => setMenuOpen(false)}
-            >
-              Register
             </Link>
           </div>
         </div>
