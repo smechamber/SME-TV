@@ -28,7 +28,7 @@ const menuGroups = [
       { label: 'Events', href: '/events', icon: FaCalendarAlt },
       { label: 'Opportunities', href: '/opportunities', icon: FaLightbulb },
       { label: 'Activities', href: '/activities', icon: FaLayerGroup },
-      { label: 'Markets', href: '/#market', icon: FaChartLine },
+      // { label: 'Markets', href: '/#market', icon: FaChartLine },
     ],
   },
   {
@@ -45,7 +45,7 @@ const menuGroups = [
     title: 'Get in Touch',
     links: [
       { label: 'Contact Us', href: '/contact', icon: FaEnvelope },
-      { label: 'Register', href: '/register', icon: FaUserPlus },
+      // { label: 'Register', href: '/register', icon: FaUserPlus },
     ],
   },
 ] as const;
